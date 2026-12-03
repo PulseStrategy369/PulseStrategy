@@ -7,9 +7,9 @@
 <script>
 (function(){var W=980,m=document.querySelector('meta[name=viewport]');if(!m)return;var w=Math.min(screen.width||W,window.innerWidth||W);if(w<W)m.setAttribute('content','width='+W+', initial-scale='+(w/W).toFixed(4)+', minimum-scale=0.2, maximum-scale=5, user-scalable=yes');})();
 </script>
-<title>PulseStrategy Market Desk · the floor only rises</title>
-<meta name="description" content="Live backing vs DEX in USD, WPLS and HEX. HTT yield, vPLS vs Vouch, size and impact. Six vaults, on-chain, no server.">
-<meta name="theme-color" content="#0b0b10">
+<title>Market Desk · PulseStrategy</title>
+<meta name="description" content="Backing, mint ceiling, and redeem floor. The floor only rises.">
+<meta name="theme-color" content="#16161f">
 <link rel="alternate" type="application/json" href="https://pulsestrategy369.com/pulsestrategy.json" title="PulseStrategy protocol manifest">
 <link rel="icon" id="favicon" type="image/webp" href="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,9 +18,9 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 :root{
-  --ink:#0b0b10; --panel:#181822; --panel2:#22222e; --line:#3a3a4c;
+  --ink:#16161f; --panel:#242432; --panel2:#2e2e3e; --line:#4d4d66;
   --pulse:#4E8FD9; --pulse-deep:#1E3A6E; --violet:#8C4238; --violet-deep:#54395F;
-  --mint:#7FB3E8; --text:#F7F8FB; --mut:#C4C7D4; --danger:#FF6B5A; --gold:#C4A574;
+  --mint:#7FB3E8; --text:#F8F9FC; --mut:#D8DBE8; --danger:#FF6B5A; --gold:#C4A574;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -38,7 +38,7 @@ a{color:var(--violet);text-decoration:none}
 a:hover{text-decoration:underline}
 h2{font-family:'Michroma';font-weight:400;font-size:15px;letter-spacing:.05em;margin:44px 0 8px;text-transform:uppercase}
 h2 small{display:block;font-family:'Space Grotesk';font-weight:400;font-size:12px;letter-spacing:0;text-transform:none;color:var(--mut);margin-top:6px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 16px;position:sticky;top:0;background:rgba(11,11,16,.86);backdrop-filter:saturate(1.15) blur(16px);-webkit-backdrop-filter:saturate(1.15) blur(16px);border-bottom:1px solid var(--line);z-index:5;flex-wrap:nowrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 16px;position:sticky;top:0;background:rgba(11,11,16,.86);backdrop-filter:saturate(1.15) blur(16px);-webkit-backdrop-filter:saturate(1.15) blur(16px);border-bottom:1px solid var(--line);z-index:5;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
 .brand img{width:36px;height:36px;object-fit:contain}
 .brand .name{font-family:'Michroma';font-size:13px;letter-spacing:.16em}
@@ -100,6 +100,9 @@ tr[data-key]{cursor:pointer}
 .note{font-size:12.5px;color:var(--mut);margin-top:10px}
 .dl-cta{display:inline-block;padding:12px 22px;border:1px solid rgba(127,179,232,.5);border-radius:11px;background:rgba(78,143,217,.12);color:var(--mint)!important;font-family:'Michroma';font-size:13px;letter-spacing:.04em;margin-top:4px}
 .dl-cta:hover{background:rgba(78,143,217,.22);text-decoration:none}
+.hashline{margin:12px 0;color:var(--mut)}
+.hashline span{font-family:'IBM Plex Mono';word-break:break-all;color:var(--mint);font-size:12px}
+.dlnote{margin-top:10px;max-width:680px}
 footer{font-size:12px;color:var(--mut);line-height:1.8;border-top:1px solid var(--line);padding-top:20px;margin-top:44px}
 .ghost{width:100%;margin-top:14px;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--mut);cursor:pointer}
 .ghost:hover{border-color:var(--pulse);color:var(--text)}
@@ -113,6 +116,13 @@ footer{font-size:12px;color:var(--mut);line-height:1.8;border-top:1px solid var(
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style id="psMicro">
+.brand .name{font-family:'Space Grotesk',system-ui,sans-serif !important;font-weight:650;letter-spacing:-0.03em;text-transform:none;font-size:26px;line-height:1.05;color:#f7f8fb}
+.brand .name .acc{background:linear-gradient(100deg,#d5e6fb 0%,#4E8FD9 46%,#8eb6ef 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:700}
+.brand .tick,.brand .micro,header .brand small{font-family:'Space Grotesk',system-ui,sans-serif !important;font-weight:400;font-size:12px !important;letter-spacing:0 !important;text-transform:none !important;line-height:1.45;white-space:pre-line;max-width:28rem;display:block;margin-top:5px}
+.navtab{font-family:'Space Grotesk',system-ui,sans-serif !important;font-weight:600;letter-spacing:0 !important}
+@media(max-width:720px){.brand .name{font-size:20px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -120,16 +130,18 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   <div class="brand">
     <img id="brandLogo" alt="" width="38" height="38">
     <div>
-      <div class="name">PULSE STRATEGY</div>
-      <div class="tick">MARKET DESK · PULSECHAIN</div>
+      <div class="name"><span class="nm">Market</span> <span class="acc">Desk</span></div>
+      <div class="tick">Backing, mint ceiling, and redeem floor.
+The floor only rises.</div>
     </div>
   </div>
   <div class="hdr-right">
-    <a class="navtab" href="https://pulsestrategy369.com" target="_top">PulseVerify</a>
-    <a class="navtab" href="https://pulsestrategy369.com/vaults" target="_top">Vaults</a>
-    <a class="navtab" href="https://pulsestrategy369.com/whitepaper" target="_top">Whitepaper</a>
+    <a class="navtab" href="https://pulsestrategy369.com">Verify</a>
+    <a class="navtab" href="https://pulsestrategy369.com/treasury">Treasury</a>
+    <a class="navtab" href="https://pulsestrategy369.com/strategyswap">StrategySwap</a>
+    <a class="navtab" href="https://pulsestrategy369.com/strategycards">StrategyCards</a>
     <label for="rpcSel" class="sr-only">RPC endpoint</label>
-    <select id="rpcSel" class="rpcsel" title="RPC endpoint this desk reads from"></select>
+    <select id="rpcSel" class="rpcsel" title="Default sends live reads to PublicNode and history and logs to the official PulseChain RPC. Custom sends everything to one URL."></select>
     <button type="button" class="navtab" id="connectBtn">Connect</button>
   </div>
 </header>
@@ -207,7 +219,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   <p class="note" id="lpNote"></p>
 </div>
 
-<h2>Recent swaps <small>PulseX Swap events. Public RPCs cap log range — default last 3h, load more for earlier blocks.</small></h2>
+<h2>Recent swaps <small>Latest page of PulseX swaps for this vault. Older reads an earlier window.</small></h2>
 <div class="vaultbar">
   <button type="button" class="vpill hours" data-h="3" aria-selected="true">Last 3h</button>
   <button type="button" class="vpill hours" data-h="6" aria-selected="false">Last 6h</button>
@@ -217,54 +229,465 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
   <div class="note" style="margin:0" id="flowLab"></div>
   <div class="flow" id="flow"><span style="width:50%;background:var(--mint)"></span><span style="width:50%;background:var(--violet)"></span></div>
   <ul class="tape" id="tape"></ul>
-  <button type="button" class="ghost" id="moreBtn">Load more (earlier window)</button>
+  <div id="tapePager" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"></div>
+  <button type="button" class="ghost" id="moreBtn" hidden>Load more (earlier window)</button>
 </div>
 
 <footer>
-  <a href="#" id="dlLink" class="dl-cta">Download this page</a>
+  <div id="verifyBlock">
+    <a href="#" id="dlLink" class="dl-cta">Download this page</a>
+    <div style="margin-top:10px">Run it locally on desktop or mobile. It reads PulseChain from your browser. No server.</div>
+    <div class="dlnote">
+      <b>Using a downloaded copy</b><br>
+      The desk works as soon as you open it. A browser wallet on a computer needs <b>Allow access to file URLs</b> under the wallet's extension details. On Android, open the file with Cx File Explorer and choose Chrome or Brave marked HTTP. On iPhone or iPad, use <b>pulsestrategy369.com/market</b> to connect a wallet.
+    </div>
+    <div class="hashline">SHA-256 of this file:<br><span id="fileHash">computing…</span></div>
+  </div>
   <p style="margin-top:16px">Nothing on this page is financial advice.</p>
   <div style="margin-top:10px"><a href="https://x.com/pulsestrategy" target="_blank" rel="noopener">@pulsestrategy</a> · the floor only rises · <span class="mono">build v15 · 2026-10-01</span> · <a href="https://github.com/PulseStrategy369/PulseStrategy" target="_blank" rel="noopener">GitHub</a></div>
+<button type="button" class="ps-disc" id="psDiscOpen">Disclosure</button>
 </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.15.0/ethers.umd.min.js" integrity="sha384-OwtfwhPoP4aGLIw192UbPWjNbSkb7AllEbIhEJ01Yp8MxhNLLNUMA+DSjh6Zct05" crossorigin="anonymous"></script>
+<script>
+/* PulseStrategy sound. Inline-copied into each page so a downloaded file still plays.
+   Web Audio only. No samples, no network. */
+(function(){
+  if(window.PSSound) return;
+  var KEY="ps_sound";
+  var mode="low";
+  try{
+    var saved=localStorage.getItem(KEY);
+    if(saved==="off") mode="off";
+    else if(saved==="high") mode="high";
+    else if(saved==="low" || saved==="fx") mode="low";
+    else if(localStorage.getItem("vnft_sound")==="0") mode="off";
+  }catch(e){}
+  var ctx=null, room=null, master=null, pendN=0, lastTick=0, armed=false;
+  function level(){ return mode==="high" ? 1.8 : 1; }
+  function out(){
+    var c=ac(); if(!c) return null;
+    if(!master){
+      master=c.createGain();
+      master.connect(c.destination);
+    }
+    master.gain.value=level();
+    return master;
+  }
+
+  function ac(){
+    if(mode==="off") return null;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!ctx){ try{ ctx=new AC(); }catch(e){ return null; } }
+    if(ctx.state==="suspended"){ try{ ctx.resume(); }catch(e2){} }
+    return ctx;
+  }
+  function save(next){
+    mode=next;
+    try{ localStorage.setItem(KEY, mode); }catch(e){}
+    paint();
+  }
+  function dest(){ var c=ac(); return c?c.destination:null; }
+  function now(){ var c=ac(); return c?c.currentTime:0; }
+
+  function envGain(t, peak, dur, attack){
+    var c=ac();
+    var g=c.createGain();
+    var a=attack==null?0.012:attack;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0008, peak), t+a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+Math.max(dur, a+0.02));
+    return g;
+  }
+  function tone(freq, t, dur, type, peak, attack){
+    var c=ac(); if(!c) return;
+    var o=c.createOscillator();
+    o.type=type||"sine";
+    o.frequency.setValueAtTime(freq, t);
+    var g=envGain(t, peak, dur, attack);
+    o.connect(g); g.connect(out());
+    o.start(t); o.stop(t+dur+0.04);
+    return g;
+  }
+  function toneTo(freq, t, dur, type, peak, node, attack){
+    var c=ac(); if(!c||!node) return;
+    var o=c.createOscillator();
+    o.type=type||"sine";
+    o.frequency.setValueAtTime(freq, t);
+    var g=envGain(t, peak, dur, attack);
+    o.connect(g); g.connect(node);
+    o.start(t); o.stop(t+dur+0.04);
+  }
+  function wetBus(){
+    var c=ac(); if(!c) return null;
+    if(room) return room;
+    var len=Math.floor(c.sampleRate*0.45);
+    var buf=c.createBuffer(2, len, c.sampleRate);
+    for(var ch=0;ch<2;ch++){
+      var d=buf.getChannelData(ch);
+      for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len, 2.6);
+    }
+    var conv=c.createConvolver();
+    conv.buffer=buf;
+    var wet=c.createGain();
+    wet.gain.value=0.28;
+    conv.connect(wet); wet.connect(out());
+    room=conv;
+    return room;
+  }
+  function noise(t, dur, peak, hp, bp, q){
+    var c=ac(); if(!c) return;
+    var n=Math.max(1, Math.floor(c.sampleRate*dur));
+    var buf=c.createBuffer(1, n, c.sampleRate);
+    var data=buf.getChannelData(0);
+    for(var i=0;i<n;i++) data[i]=Math.random()*2-1;
+    var src=c.createBufferSource();
+    src.buffer=buf;
+    var node=src;
+    if(hp){
+      var h=c.createBiquadFilter();
+      h.type="highpass"; h.frequency.value=hp;
+      node.connect(h); node=h;
+    }
+    if(bp){
+      var b=c.createBiquadFilter();
+      b.type="bandpass"; b.frequency.value=bp; b.Q.value=q||0.7;
+      node.connect(b); node=b;
+    }
+    var g=envGain(t, peak, dur, 0.004);
+    node.connect(g); g.connect(out());
+    src.start(t); src.stop(t+dur+0.02);
+    return g;
+  }
+
+  function buzz(pattern){
+    try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+  }
+  function tick(){
+    if(mode==="off") return;
+    var tms=performance.now();
+    if(tms-lastTick<70) return;
+    lastTick=tms;
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    tone(880, t, 0.06, "sine", 0.05, 0.004);
+    tone(1175, t+0.045, 0.08, "sine", 0.035, 0.004);
+    buzz(8);
+  }
+  function charge(){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    [523,659,784].forEach(function(f,i){ tone(f, t+i*0.13, 0.2, "sine", 0.06, 0.01); });
+    buzz([12, 36, 12]);
+  }
+  function foil(){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    [880,1175,1568].forEach(function(f,i){ tone(f, t+i*0.11, 0.22, "sine", 0.065, 0.008); });
+    tone(1976, t+0.34, 0.42, "sine", 0.05, 0.012);
+    tone(1319, t+0.34, 0.42, "triangle", 0.03, 0.012);
+    var wet=wetBus();
+    if(wet) toneTo(1976, t+0.34, 0.5, "sine", 0.03, wet, 0.02);
+    buzz([14, 28, 14, 28, 22]);
+  }
+  function card(tier){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    var o=c.createOscillator();
+    o.type="sine";
+    o.frequency.setValueAtTime(740, t);
+    o.frequency.exponentialRampToValueAtTime(1480, t+0.22);
+    var g=c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t+0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+0.26);
+    o.connect(g); g.connect(out());
+    o.start(t); o.stop(t+0.28);
+    tone(1046+Number(tier||0)*20, t+0.56, 0.14, "sine", 0.055, 0.008);
+  }
+  function celebrate(tier){
+    tier=Math.max(0, Math.min(7, Number(tier)||0));
+    if(tier<1) return;
+    var c=ac(); if(!c) return;
+    var t=c.currentTime+0.54;
+    var scales=[
+      [],
+      [659,880],
+      [523,659,880],
+      [494,659,880,1174],
+      [440,554,740,988,1318],
+      [392,523,659,880,1174,1568],
+      [349,440,587,784,1046,1318,1760],
+      [330,440,554,740,988,1318,1760,2093]
+    ];
+    var notes=scales[tier];
+    var step=tier>=6?0.075:tier>=4?0.06:0.045;
+    var peak=0.055+tier*0.012;
+    var wet=wetBus();
+    notes.forEach(function(f,i){
+      var when=t+i*step;
+      tone(f, when, 0.18+tier*0.02, "sine", peak, 0.008);
+      if(wet && tier>=2) toneTo(f, when, 0.32+tier*0.02, "sine", peak*0.4, wet, 0.012);
+      if(tier>=4) tone(f*2, when, 0.1, "triangle", peak*0.16, 0.006);
+    });
+    if(tier>=5) tone(tier>=7?98:130, t, 0.5, "sine", 0.07, 0.03);
+    if(tier>=7){
+      tone(2093, t+notes.length*step, 0.55, "sine", 0.05, 0.01);
+      tone(2637, t+notes.length*step+0.08, 0.4, "sine", 0.03, 0.01);
+    }
+    buzz(tier>=6?[18,30,16,30,28]:tier>=4?[14,26,16]:[10]);
+  }
+  function success(){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    [659,880,1175].forEach(function(f,i){ tone(f, t+i*0.09, 0.22, "sine", 0.06, 0.008); });
+    tone(1568, t+0.28, 0.36, "sine", 0.05, 0.01);
+    var wet=wetBus();
+    if(wet) toneTo(1568, t+0.28, 0.45, "sine", 0.03, wet, 0.015);
+    buzz([12, 36, 18]);
+  }
+  function fail(){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    [466,392,311].forEach(function(f,i){ tone(f, t+i*0.11, 0.24, "sine", 0.055, 0.008); });
+    buzz([18, 40, 14]);
+  }
+  function pulse(){
+    var c=ac(); if(!c) return;
+    var t=c.currentTime;
+    tone(196, t, 0.12, "sine", 0.24, 0.004);
+    tone(392, t, 0.09, "triangle", 0.12, 0.004);
+    tone(784, t, 0.05, "sine", 0.045, 0.002);
+    tone(147, t+0.18, 0.16, "sine", 0.2, 0.006);
+    tone(294, t+0.18, 0.1, "triangle", 0.1, 0.006);
+  }
+  function mineBox(){
+    var el=document.getElementById("psMine");
+    if(el) return el;
+    el=document.createElement("div");
+    el.id="psMine";
+    el.hidden=true;
+    el.setAttribute("role","status");
+    el.innerHTML='<b id="psMineText">Confirm in your wallet</b><i class="psdots" aria-hidden="true"><span></span><span></span><span></span></i>';
+    document.body.appendChild(el);
+    return el;
+  }
+  function showMine(text){
+    var el=mineBox();
+    var b=document.getElementById("psMineText");
+    if(b) b.textContent=text;
+    el.hidden=false;
+  }
+  function hideMine(){
+    var el=document.getElementById("psMine");
+    if(el) el.hidden=true;
+  }
+  function pending(on){
+    if(on){
+      pendN++;
+      if(pendN===1) showMine("Confirm in your wallet");
+      return;
+    }
+    pendN=Math.max(0, pendN-1);
+    if(pendN<1) hideMine();
+  }
+  function mining(){
+    if(pendN>0) showMine("Transaction is mining");
+  }
+  function armTx(){
+    if(armed || !window.ethers || !ethers.BrowserProvider) return;
+    var proto=ethers.BrowserProvider.prototype;
+    if(!proto.getSigner || proto._psSound) { armed=true; return; }
+    proto._psSound=1;
+    var orig=proto.getSigner;
+    proto.getSigner=async function(){
+      var signer=await orig.apply(this, arguments);
+      if(!signer || signer._psSound) return signer;
+      signer._psSound=1;
+      var send=signer.sendTransaction.bind(signer);
+      signer.sendTransaction=async function(tx){
+        pending(true);
+        var sent;
+        try{ sent=await send(tx); }
+        catch(e){ pending(false); throw e; }
+        mining();
+        var hash=sent&&sent.hash;
+        var provider=this.provider||(sent&&sent.provider);
+        var done=false;
+        function finish(ok){
+          if(done) return;
+          done=true;
+          pending(false);
+          if(ok===true) success();
+          else if(ok===false) fail();
+        }
+        if(hash && provider && provider.waitForTransaction){
+          provider.waitForTransaction(hash, 1, 0).then(function(rec){
+            var bad=rec && (rec.status===0 || rec.status===0n);
+            finish(bad?false:true);
+          }).catch(function(){ finish(null); });
+        }else finish(null);
+        return sent;
+      };
+      return signer;
+    };
+    armed=true;
+  }
+  function label(){
+    if(mode==="high") return "Sound high";
+    if(mode==="off") return "Sound off";
+    return "Sound low";
+  }
+  function paint(){
+    var b=document.getElementById("psSoundBtn");
+    if(!b) return;
+    b.textContent=label();
+    b.dataset.mode=mode;
+    b.title=mode==="off"?"Sound is off.":mode==="high"?"Sound is high.":"Sound is low.";
+  }
+  function mount(){
+    if(document.getElementById("psSoundBtn")) return;
+    var host=document.querySelector("header .net")||document.querySelector("header .hdr-right")||document.querySelector("header nav")||document.querySelector("header");
+    if(!host) return;
+    var b=document.createElement("button");
+    b.id="psSoundBtn";
+    b.type="button";
+    b.textContent=label();
+    b.onclick=function(ev){
+      ev.stopPropagation();
+      var next=mode==="low"?"high":mode==="high"?"off":"low";
+      save(next);
+      if(next==="off"){ pendN=0; hideMine(); }
+      else { ac(); tick(); }
+    };
+    var before=host.querySelector("#connectBtn, #walletbtn, #rpcSel, #rpcsel");
+    if(before) host.insertBefore(b, before);
+    else host.appendChild(b);
+    if(!document.getElementById("psSoundCss")){
+      var s=document.createElement("style");
+      s.id="psSoundCss";
+      s.textContent="#psSoundBtn{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:12px;background:var(--panel,#181822);color:var(--mut,#C4C7D4);border:1px solid var(--line,#3a3a4c);border-radius:99px;padding:8px 12px;cursor:pointer;white-space:nowrap}#psSoundBtn[data-mode=low],#psSoundBtn[data-mode=high]{border-color:var(--mint,#7FB3E8);color:var(--mint,#7FB3E8)}#psMine{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;background:#12141c;color:#e7e9ee;border:1px solid #3a3a4c;border-radius:999px;padding:10px 16px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.45)}#psMine[hidden]{display:none}#psMine b{font-weight:600}.psdots{display:inline-flex;gap:4px}.psdots span{width:5px;height:5px;border-radius:50%;background:#7FB3E8;animation:psdot 1.1s infinite ease-in-out}.psdots span:nth-child(2){animation-delay:.15s}.psdots span:nth-child(3){animation-delay:.3s}@keyframes psdot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}";
+      document.head.appendChild(s);
+    }
+    paint();
+  }
+  document.addEventListener("click", function(ev){
+    var el=ev.target && ev.target.closest && ev.target.closest("button, a.navtab, .tab, .setbtn, summary");
+    if(!el || el.id==="psSoundBtn") return;
+    tick();
+  }, true);
+  document.addEventListener("pointerdown", function(){
+    if(mode==="off") return;
+    ac();
+  }, {passive:true});
+
+  window.PSSound={
+    mode:function(){ return mode; },
+    ctx:ac,
+    tick:tick,
+    charge:charge,
+    foil:foil,
+    card:card,
+    celebrate:celebrate,
+    success:success,
+    fail:fail,
+    pulse:pulse,
+    pending:pending
+  };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+  armTx();
+  setInterval(armTx, 1000);
+})();
+</script>
 <script src="https://unpkg.com/@walletconnect/ethereum-provider@2.21.1/dist/index.umd.js" integrity="sha384-5IEor1q9m5XVEFjhItpFyVcE1CKS9Vs4aR88QOgn6j3KvKzT2HTW7FhMFVGb65Pu" crossorigin="anonymous"></script>
 <script>
 /* ── PulseStrategy safety kit (timeouts, chain guard, .pls fallback, ps.js hookup) ──────────────
    Added on top of the page; nothing here builds calldata or changes amounts. */
 (function(){
   var _f = window.fetch && window.fetch.bind(window);
-  var PS_PUBLIC = ["https://rpc.pulsechain.com","https://pulsechain-rpc.publicnode.com","https://rpc-pulsechain.g4mm4.io"];
+  var PS_OFFICIAL = "https://rpc.pulsechain.com";
+  var PS_SPREAD = ["https://pulsechain-rpc.publicnode.com"];
+  var PS_PUBLIC = [PS_OFFICIAL];
   window.psRpcSticky = null;
   window._psChainOk = window._psChainOk || {};
+  var psDown = {};
   function psDelay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-  function psRpcOrder(url){
-    var list = PS_PUBLIC.slice();
-    try{
-      if(typeof CHAIN !== "undefined" && CHAIN && CHAIN.rpcs && CHAIN.rpcs.length) list = CHAIN.rpcs.slice();
-    }catch(_){}
+  function psExclusive(){
     var custom = null;
     try{ custom = localStorage.getItem("pv_rpc"); }catch(_){}
-    var exclusive = custom && list.length === 1 && list[0] === custom && PS_PUBLIC.indexOf(custom) === -1;
-    if(exclusive) return [custom];
+    if(!custom || PS_PUBLIC.indexOf(custom) !== -1) return null;
+    if(/publicnode\.com|pulseheartbeat|pulsechainrpc\.com|g4mm4|pulsechainstats|hairylabs/i.test(custom)) return null;
+    return custom;
+  }
+  function psRpcOrder(url){
+    var ex = psExclusive();
+    if(ex) return [ex];
     var out = [];
     function push(u){ if(u && out.indexOf(u) === -1) out.push(u); }
-    if(custom) push(custom);
+    push(PS_OFFICIAL);
+    PS_SPREAD.forEach(push);
     if(url) push(String(url));
-    if(window.psRpcSticky) push(window.psRpcSticky);
-    list.forEach(push);
-    PS_PUBLIC.forEach(push);
-    if(custom) out = [custom].concat(out.filter(function(u){ return u !== custom; }));
     return out;
   }
   window.psRpcOrder = psRpcOrder;
+  function psHeavyTag(tag){
+    if(tag == null) return false;
+    var s = String(tag).toLowerCase();
+    return s !== "latest" && s !== "pending" && s !== "safe" && s !== "finalized" && s !== "earliest";
+  }
+  function psHeavyMethod(method, params){
+    method = String(method || "");
+    if(method.indexOf("debug_") === 0 || method.indexOf("trace_") === 0 || method.indexOf("ots_") === 0) return true;
+    if(method === "eth_getLogs" || method === "eth_getProof" || method === "eth_getBlockReceipts" || method === "eth_getFilterLogs" || method === "eth_getFilterChanges") return true;
+    params = params || [];
+    if(method === "eth_call" || method === "eth_estimateGas" || method === "eth_getBalance" || method === "eth_getCode" || method === "eth_getStorageAt" || method === "eth_getTransactionCount") return psHeavyTag(params[1]);
+    return false;
+  }
+  function psPayloadHeavy(body){
+    var parsed = null;
+    try{ parsed = JSON.parse(psBodyText(body)); }catch(_){ return false; }
+    if(!parsed) return false;
+    var arr = Array.isArray(parsed) ? parsed : [parsed];
+    for(var i = 0; i < arr.length; i++){
+      if(arr[i] && psHeavyMethod(arr[i].method, arr[i].params)) return true;
+    }
+    return false;
+  }
+  function psAlive(u){ return !psDown[u] || Date.now() > psDown[u]; }
+  function psCool(u, ms){ psDown[u] = Date.now() + ms; }
+  function psRoute(body){
+    var ex = psExclusive();
+    if(ex) return [ex];
+    var heavy = psPayloadHeavy(body);
+    var first = heavy ? [PS_OFFICIAL].concat(PS_SPREAD) : PS_SPREAD.concat([PS_OFFICIAL]);
+    var up = [], down = [];
+    first.forEach(function(u){ (psAlive(u) ? up : down).push(u); });
+    var seen = [];
+    up.concat(down).forEach(function(u){ if(seen.indexOf(u) === -1) seen.push(u); });
+    return seen;
+  }
+  function psNodeLimited(txt){
+    if(!txt || txt.indexOf('"error"') === -1) return false;
+    return /missing trie node|exceed maximum block range|specify an address|historical state|pruned history|not an archive/i.test(txt);
+  }
+  function psBodyText(body){
+    if(body == null) return "";
+    if(typeof body === "string") return body;
+    try{
+      if(typeof TextDecoder !== "undefined" && body && typeof body.byteLength === "number") return new TextDecoder().decode(body);
+    }catch(_){}
+    return "";
+  }
   function psLooksRpc(url, body){
     var u = String(url || "");
     if(!/^https?:\/\//.test(u)) return false;
-    var b = typeof body === "string" ? body : "";
+    var b = psBodyText(body);
     if(b.indexOf("jsonrpc") === -1 && b.indexOf("eth_") === -1) return false;
     if(psRpcOrder(u).indexOf(u) !== -1) return true;
-    return /pulsechain|g4mm4\.io|127\.0\.0\.1|localhost/.test(u);
+    return /pulsechain|127\.0\.0\.1|localhost/.test(u);
   }
   async function psConfirmChain(url){
     if(window._psChainOk[url]) return window._psChainOk[url];
@@ -288,24 +711,28 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
         }
         return _f(u, o);
       }
-      var list = psRpcOrder(url);
+      var list = psRoute(o.body);
       return (async function(){
         var last;
         for(var i=0;i<list.length;i++){
-          if(i===1) await psDelay(500);
-          else if(i>1) await psDelay(2000);
+          if(i>0) await psDelay(120);
+          if(psDown[list[i]] && Date.now() < psDown[list[i]] && i < list.length-1) continue;
           try{
             var attempt = Object.assign({}, o, {signal: AbortSignal.timeout(10000)});
             var r = await _f(list[i], attempt);
-            if(r.status===429 || r.status>=500){ last = new Error("RPC HTTP "+r.status); continue; }
+            if(r.status===429){ psCool(list[i], 45000); last = new Error("RPC HTTP 429"); continue; }
+            if(r.status>=500){ psCool(list[i], 20000); last = new Error("RPC HTTP "+r.status); continue; }
             if(!r.ok) return r;
+            var limited = false;
+            try{ limited = psNodeLimited(await r.clone().text()); }catch(_){}
+            if(limited){ last = new Error("rpc limited"); continue; }
             if(!window._psChainOk[list[i]]){
               try{ await psConfirmChain(list[i]); }
               catch(e){ last = e; continue; }
             }
-            window.psRpcSticky = list[i];
+            if(psExclusive()) window.psRpcSticky = list[i];
             return r;
-          }catch(e){ last = e; }
+          }catch(e){ psCool(list[i], 20000); last = e; }
         }
         throw last || new Error("rpc failed");
       })();
@@ -399,7 +826,336 @@ async function psResolve(name){
 </script>
 <style>button.ps-chainlock{opacity:.45;filter:grayscale(1)}</style>
 
-<script>(function(){var s=document.createElement('script');s.defer=true;s.onload=function(){if(window.__psReady)window.__psReady();};s.src=(/(vaults|market|launch|explorer)\//.test(location.pathname)?'../ps.js?v=3':'ps.js?v=3');document.head.appendChild(s);})();</script>
+<script>
+/* Shared PulseChain names + wallet session for Treasury, PulseStrategy Verify, TreasuryLauncher, StrategySwap, and Market.
+   One localStorage flag (ps_wallet) keeps the connection across pages until Disconnect. */
+(function(w){
+  var PNS = "0xbd5133993FCDED5945c5539D9f032261F0d13170";
+  var WALLET_KEY = "ps_wallet";
+  var ADDR_KEY = "ps_addr";
+  var CACHE_KEY = "ps_names_v3";
+  var TTL_HIT = 7 * 86400000;
+  var TTL_MISS = 45 * 1000;
+  var RC = [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  var ROT = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+  var PIL = [[0,0],[1,1],[2,2],[3,3],[4,4],[0,5],[1,6],[2,7],[3,8],[4,9],[0,10],[1,11],[2,12],[3,13],[4,14],[0,15],[1,16],[2,17],[3,18],[4,19],[0,20],[1,21],[2,22],[3,23],[4,24]];
+  var caller = null;
+  var mem = Object.create(null);
+  var missAt = Object.create(null);
+  var queue = [];
+  var flushing = false;
+  var listeners = [];
+  var sel = {};
+
+  function rot64(x, n){
+    n = n % 64;
+    if(!n) return x;
+    var s = x.toString(2).padStart(64, "0");
+    var r = s.slice(n) + s.slice(0, n);
+    return BigInt("0b" + r);
+  }
+  function keccakF(st){
+    var R = 0x10000000000000000n;
+    for(var round = 0; round < 24; round++){
+      var C = new Array(5), D = new Array(5);
+      for(var x = 0; x < 5; x++) C[x] = st[x] ^ st[x+5] ^ st[x+10] ^ st[x+15] ^ st[x+20];
+      for(x = 0; x < 5; x++) D[x] = C[(x+4)%5] ^ rot64(C[(x+1)%5], 1);
+      for(x = 0; x < 5; x++) for(var y = 0; y < 5; y++) st[x+5*y] ^= D[x];
+      var B = new Array(25);
+      for(x = 0; x < 5; x++) for(y = 0; y < 5; y++) B[y+5*((2*x+3*y)%5)] = rot64(st[x+5*y], ROT[x+5*y]);
+      for(x = 0; x < 5; x++) for(y = 0; y < 5; y++) st[x+5*y] = B[x+5*y] ^ ((~B[((x+1)%5)+5*y]) & B[((x+2)%5)+5*y]);
+      st[0] ^= RC[round];
+      var t = RC[round];
+      RC[round] = ((t << 1) ^ ((t >>> 7) * 0x71)) & 0xff; /* not used — RC is precomputed below */
+    }
+  }
+  /* Precomputed round constants. The line above is replaced: keccakF uses this table. */
+  RC = [
+    0x0000000000000001n,0x0000000000008082n,0x800000000000808An,0x8000000080008000n,
+    0x000000000000808Bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,
+    0x000000000000008An,0x0000000000000088n,0x0000000080008009n,0x000000008000000An,
+    0x000000008000808Bn,0x800000000000008Bn,0x8000000000008089n,0x8000000000008003n,
+    0x8000000000008002n,0x8000000000000080n,0x000000000000800An,0x800000008000000An,
+    0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n
+  ];
+  function keccakF2(st){
+    for(var round = 0; round < 24; round++){
+      var C = new Array(5), D = new Array(5), x, y;
+      for(x = 0; x < 5; x++) C[x] = st[x] ^ st[x+5] ^ st[x+10] ^ st[x+15] ^ st[x+20];
+      for(x = 0; x < 5; x++) D[x] = C[(x+4)%5] ^ rot64(C[(x+1)%5], 1);
+      for(x = 0; x < 5; x++) for(y = 0; y < 5; y++) st[x+5*y] ^= D[x];
+      var B = new Array(25);
+      for(x = 0; x < 5; x++) for(y = 0; y < 5; y++) B[y + 5*((2*x+3*y)%5)] = rot64(st[x+5*y], ROT[x+5*y]);
+      for(x = 0; x < 5; x++) for(y = 0; y < 5; y++){
+        st[x+5*y] = B[x+5*y] ^ ((~B[((x+1)%5)+5*y]) & B[((x+2)%5)+5*y]);
+        st[x+5*y] &= 0xffffffffffffffffn;
+      }
+      st[0] = (st[0] ^ RC[round]) & 0xffffffffffffffffn;
+    }
+  }
+  ROT = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+  function keccakBytes(bytes){
+    var rate = 136;
+    var st = new Array(25);
+    for(var i = 0; i < 25; i++) st[i] = 0n;
+    var msg = bytes instanceof Uint8Array ? bytes : new Uint8Array(0);
+    var offset = 0;
+    while(offset + rate <= msg.length){
+      for(i = 0; i < rate; i++){
+        var lane = (i / 8) | 0, pos = i % 8;
+        st[lane] ^= BigInt(msg[offset + i]) << BigInt(8 * pos);
+      }
+      keccakF2(st);
+      offset += rate;
+    }
+    var block = new Uint8Array(rate);
+    block.set(msg.subarray(offset));
+    block[msg.length - offset] = 0x01;
+    block[rate - 1] |= 0x80;
+    for(i = 0; i < rate; i++){
+      lane = (i / 8) | 0; pos = i % 8;
+      st[lane] ^= BigInt(block[i]) << BigInt(8 * pos);
+    }
+    keccakF2(st);
+    var out = "";
+    for(i = 0; i < 32; i++){
+      lane = (i / 8) | 0; pos = i % 8;
+      var byte = Number((st[lane] >> BigInt(8 * pos)) & 0xffn);
+      out += byte.toString(16).padStart(2, "0");
+    }
+    return out;
+  }
+  function keccakStr(s){
+    return keccakBytes(new TextEncoder().encode(String(s)));
+  }
+  function hexToBytes(hex){
+    var h = String(hex).replace(/^0x/, "");
+    var out = new Uint8Array(h.length / 2);
+    for(var i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+    return out;
+  }
+  function namehash(name){
+    var n = String(name || "").toLowerCase();
+    if(window.ethers && ethers.namehash) return ethers.namehash(n);
+    var node = new Uint8Array(32);
+    var labels = n.split(".").filter(Boolean);
+    for(var i = labels.length - 1; i >= 0; i--){
+      var lab = hexToBytes(keccakStr(labels[i]));
+      var buf = new Uint8Array(64);
+      buf.set(node, 0);
+      buf.set(lab, 32);
+      node = hexToBytes(keccakBytes(buf));
+    }
+    var hex = "";
+    for(i = 0; i < 32; i++) hex += node[i].toString(16).padStart(2, "0");
+    return "0x" + hex;
+  }
+  function selOf(sig){
+    if(window.ethers && ethers.id) return ethers.id(sig).slice(2, 10);
+    if(!sel[sig]) sel[sig] = keccakStr(sig).slice(0, 8);
+    return sel[sig];
+  }
+  function isAddr(s){ return /^0x[a-fA-F0-9]{40}$/.test(String(s || "").trim()); }
+  function looksLikeName(s){
+    var t = String(s || "").trim().toLowerCase();
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.pls$/.test(t) && t.length <= 80;
+  }
+  function norm(a){ return isAddr(a) ? String(a).toLowerCase() : ""; }
+  function short(a){
+    var s = String(a || "");
+    if(!isAddr(s)) return s;
+    return s.slice(0, 6) + "…" + s.slice(-4);
+  }
+  function loadCache(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+      var rows = raw.rows || {};
+      var now = Date.now();
+      for(var k in rows){
+        var row = rows[k];
+        if(!row || now - (row.t || 0) > (row.n ? TTL_HIT : TTL_MISS)) continue;
+        mem[k] = row.n || "";
+      }
+    }catch(_){}
+  }
+  function saveCache(){
+    try{
+      var rows = {}, now = Date.now();
+      for(var k in mem){
+        if(!mem[k]) continue;
+        rows[k] = {n: mem[k], t: now};
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify({v: 1, rows: rows}));
+    }catch(_){}
+  }
+  function nameOf(a){
+    var id = norm(a);
+    if(!id) return "";
+    return mem[id] || "";
+  }
+  function label(a){
+    return nameOf(a) || short(a);
+  }
+  function paint(){
+    var nodes = document.querySelectorAll("[data-ps]");
+    for(var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      var id = norm(el.getAttribute("data-ps"));
+      var n = id && mem[id];
+      if(n && el.textContent !== n) el.textContent = n;
+    }
+    for(i = 0; i < listeners.length; i++){ try{ listeners[i](); }catch(_){} }
+  }
+  function setCaller(fn){ caller = fn; if(queue.length) flush(); }
+  function on(fn){ if(typeof fn === "function") listeners.push(fn); }
+  function want(a){
+    var id = norm(a);
+    if(!id) return;
+    if(Object.prototype.hasOwnProperty.call(mem, id)){
+      if(mem[id]) return;
+      if(missAt[id] && Date.now() - missAt[id] < TTL_MISS) return;
+      delete mem[id];
+    }
+    if(queue.indexOf(id) === -1) queue.push(id);
+    if(!flushing) flush();
+  }
+  function decodeAddr(hex){
+    var h = String(hex || "").replace(/^0x/, "");
+    if(h.length < 64) return "";
+    return "0x" + h.slice(24, 64).toLowerCase();
+  }
+  function decodeString(hex){
+    var h = String(hex || "").replace(/^0x/, "");
+    if(h.length < 128) return "";
+    var off = parseInt(h.slice(0, 64), 16) * 2;
+    if(!isFinite(off) || off + 64 > h.length) return "";
+    var len = parseInt(h.slice(off, off + 64), 16);
+    if(!isFinite(len) || len < 0 || len > 80) return "";
+    var data = h.slice(off + 64, off + 64 + len * 2);
+    var s = "";
+    for(var i = 0; i < data.length; i += 2){
+      var c = parseInt(data.slice(i, i + 2), 16);
+      if(c) s += String.fromCharCode(c);
+    }
+    return s;
+  }
+  async function ethCall(to, data){
+    if(!caller) return null;
+    var out = await caller(to, data);
+    if(!out || out === "0x" || String(out).replace(/^0x/, "").length < 64) return null;
+    return out;
+  }
+  async function resolveOne(id){
+    var node = namehash(id.slice(2) + ".addr.reverse").replace(/^0x/, "");
+    var resHex = await ethCall(PNS, "0x" + selOf("resolver(bytes32)") + node);
+    if(resHex == null) return null;
+    var resolver = decodeAddr(resHex);
+    if(!resolver || resolver === "0x0000000000000000000000000000000000000000") return "";
+    var nameHex = await ethCall(resolver, "0x" + selOf("name(bytes32)") + node);
+    if(nameHex == null) return null;
+    var nm = String(decodeString(nameHex) || "").trim();
+    if(!looksLikeName(nm)) return "";
+    var fwd = namehash(nm).replace(/^0x/, "");
+    var fwdResHex = await ethCall(PNS, "0x" + selOf("resolver(bytes32)") + fwd);
+    if(fwdResHex == null) return null;
+    var fwdRes = decodeAddr(fwdResHex);
+    if(!fwdRes || fwdRes === "0x0000000000000000000000000000000000000000") return "";
+    var gotHex = await ethCall(fwdRes, "0x" + selOf("addr(bytes32)") + fwd);
+    if(gotHex == null) return null;
+    var got = decodeAddr(gotHex);
+    return got === id ? nm : "";
+  }
+  async function flush(){
+    if(flushing) return;
+    flushing = true;
+    var changed = false;
+    try{
+      while(queue.length){
+        if(!caller) break;
+        var batch = queue.splice(0, 4);
+        var names = await Promise.all(batch.map(function(id){ return resolveOne(id).catch(function(){ return null; }); }));
+        for(var i = 0; i < batch.length; i++){
+          if(names[i] == null){ queue.push(batch[i]); continue; }
+          mem[batch[i]] = names[i];
+          if(!names[i]) missAt[batch[i]] = Date.now();
+          changed = true;
+        }
+        if(changed){ saveCache(); paint(); changed = false; }
+      }
+    }catch(_){}
+    flushing = false;
+    if(queue.length && caller) flush();
+  }
+  async function toAddress(input){
+    var t = String(input || "").trim();
+    if(isAddr(t)) return t.toLowerCase();
+    if(!looksLikeName(t) || !caller) return "";
+    var id = normFromCacheName(t);
+    if(id) return id;
+    var node = namehash(t).replace(/^0x/, "");
+    var fwdRes = decodeAddr(await ethCall(PNS, "0x" + selOf("resolver(bytes32)") + node));
+    if(!fwdRes || fwdRes === "0x0000000000000000000000000000000000000000") return "";
+    var got = decodeAddr(await ethCall(fwdRes, "0x" + selOf("addr(bytes32)") + node));
+    if(!isAddr(got) || got === "0x0000000000000000000000000000000000000000") return "";
+    mem[got] = t.toLowerCase();
+    saveCache();
+    paint();
+    return got;
+  }
+  function normFromCacheName(name){
+    var n = String(name || "").toLowerCase();
+    for(var k in mem) if(mem[k] && mem[k].toLowerCase() === n) return k;
+    return "";
+  }
+  function remember(kind, addr){
+    try{
+      if(kind) localStorage.setItem(WALLET_KEY, kind);
+      if(isAddr(addr)) localStorage.setItem(ADDR_KEY, String(addr).toLowerCase());
+    }catch(_){}
+    want(addr);
+  }
+  function forget(){
+    try{ localStorage.removeItem(WALLET_KEY); localStorage.removeItem(ADDR_KEY); }catch(_){}
+  }
+  function kind(){ try{ return localStorage.getItem(WALLET_KEY) || ""; }catch(_){ return ""; } }
+  function savedAddr(){ try{ return localStorage.getItem(ADDR_KEY) || ""; }catch(_){ return ""; } }
+  async function boot(hooks){
+    var k = kind();
+    if(!k || !hooks) return;
+    try{
+      if(k === "injected" && w.ethereum && hooks.onInjected){
+        var accts = await w.ethereum.request({method: "eth_accounts"});
+        if(accts && accts[0]) await hooks.onInjected(w.ethereum, accts[0]);
+      }else if(k === "wc" && hooks.wcInit && hooks.onWc){
+        var p = await hooks.wcInit();
+        var a = p && p.accounts && p.accounts[0];
+        if(a) await hooks.onWc(p, a);
+      }
+    }catch(_){}
+  }
+  loadCache();
+  w.PS = {
+    PNS: PNS,
+    setCaller: setCaller,
+    on: on,
+    want: want,
+    nameOf: nameOf,
+    label: label,
+    short: short,
+    isAddr: isAddr,
+    looksLikeName: looksLikeName,
+    toAddress: toAddress,
+    remember: remember,
+    forget: forget,
+    kind: kind,
+    savedAddr: savedAddr,
+    boot: boot,
+    namehash: namehash,
+    keccak: keccakStr
+  };
+})(window);
+if(window.__psReady)window.__psReady();
+</script>
 <script>
 /* PulseStrategy shared APR module */
 /* PulseStrategy shared wallet memory. Same key and logic on every page. */
@@ -443,8 +1199,8 @@ async function psResolve(name){
   /* .pls names: reverse lookup on the PulseChain Name Service registry, checked forward so a name only shows if it points back.
      Cached in localStorage so every page shows it at once. */
   var PNS = "0xbd5133993FCDED5945c5539D9f032261F0d13170";
-  var RPCS = ["https://rpc.pulsechain.com", "https://pulsechain-rpc.publicnode.com", "https://rpc-pulsechain.g4mm4.io"];
-  var NAME = "ps_name_", busy = {};
+  var RPCS = ["https://rpc.pulsechain.com"];
+  var NAME = "ps_name_v2_", busy = {};
   function lc(a){ return String(a||"").toLowerCase(); }
   function short(a){ a = String(a||""); return a.length > 12 ? a.slice(0, 6) + "…" + a.slice(-4) : a; }
   async function eth(){ if(!window.ethers && typeof window.loadEthers === "function"){ try{ await window.loadEthers(); }catch(_){} } for(var i = 0; i < 40 && !window.ethers; i++) await new Promise(function(r){ setTimeout(r, 250); }); return window.ethers; }
@@ -452,47 +1208,65 @@ async function psResolve(name){
     for(var i = 0; i < RPCS.length; i++){
       try{
         var r = await fetch(RPCS[i], {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({jsonrpc:"2.0", id:1, method:"eth_call", params:[{to:to, data:data}, "latest"]})});
-        var j = await r.json(); if(j && j.result) return j.result;
+        var j = await r.json(); if(j && j.result && j.result !== "0x") return j.result;
       }catch(_){}
     }
-    return "0x";
+    return "";
   }
   function namehash(E, name){
     var node = E.ZeroHash;
     if(name){ var parts = String(name).split(".").reverse(); for(var i = 0; i < parts.length; i++) node = E.keccak256(E.concat([node, E.keccak256(E.toUtf8Bytes(parts[i]))])); }
     return node;
   }
+  function wordOk(v){ var s = String(v||""); return s !== "" && s !== "0x" && s.replace(/^0x/,"").length >= 64; }
+  function cached(a){
+    try{
+      var c = JSON.parse(localStorage.getItem(NAME + a) || "null");
+      if(!c || c.n == null) return null;
+      if(Date.now() - c.t < (c.n ? 7*864e5 : 60000)) return c;
+    }catch(_){}
+    return null;
+  }
+  function put(a, n){ try{ localStorage.setItem(NAME + a, JSON.stringify({n: n, t: Date.now()})); }catch(_){} }
   PSW.nameOf = function(addr){
-    var a = lc(addr); if(!a) return "";
-    try{ var j = JSON.parse(localStorage.getItem(NAME + a) || "null"); if(j && j.n != null && Date.now() - j.t < 7*864e5) return j.n; }catch(_){}
-    return "";
+    var c = cached(lc(addr));
+    return c && c.n ? c.n : "";
   };
   PSW.label = function(addr){ return PSW.nameOf(addr) || short(addr); };
-  PSW.lookup = async function(addr){ if(PSW.lookupMany){ await PSW.lookupMany([addr]); var c0 = cached(lc(addr)); if(c0) return c0.n; }
+  PSW.lookup = async function(addr){ if(PSW.lookupMany){ await PSW.lookupMany([addr]); var c0 = cached(lc(addr)); if(c0) return c0.n || ""; }
     var a = lc(addr);
     if(!/^0x[0-9a-f]{40}$/.test(a)) return "";
-    try{ var c = JSON.parse(localStorage.getItem(NAME + a) || "null"); if(c && c.n != null && Date.now() - c.t < 864e5) return c.n; }catch(_){}
+    var hit = cached(a); if(hit) return hit.n || "";
     if(busy[a]) return busy[a];
     busy[a] = (async function(){
-      var E = await eth(); if(!E) return "";
-      var co = E.AbiCoder.defaultAbiCoder(), nm = "";
+      var E = await eth(); if(!E){ busy[a] = null; return ""; }
+      var co = E.AbiCoder.defaultAbiCoder(), nm = "", known = false;
       try{
         var sR = E.id("resolver(bytes32)").slice(0, 10), sN = E.id("name(bytes32)").slice(0, 10), sA = E.id("addr(bytes32)").slice(0, 10);
         var rev = namehash(E, a.slice(2) + ".addr.reverse");
-        var res = co.decode(["address"], await call(PNS, sR + rev.slice(2)))[0];
+        var raw = await call(PNS, sR + rev.slice(2));
+        if(!wordOk(raw)){ busy[a] = null; return ""; }
+        known = true;
+        var res = co.decode(["address"], raw)[0];
         if(res && res !== E.ZeroAddress){
-          var n = String(co.decode(["string"], await call(res, sN + rev.slice(2)))[0] || "").trim();
+          var rawN = await call(res, sN + rev.slice(2));
+          if(!wordOk(rawN)){ busy[a] = null; return ""; }
+          var n = String(co.decode(["string"], rawN)[0] || "").trim();
           if(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.pls$/i.test(n) && n.length <= 64){
             var node = namehash(E, n.toLowerCase());
-            var r2 = co.decode(["address"], await call(PNS, sR + node.slice(2)))[0];
+            var rawR = await call(PNS, sR + node.slice(2));
+            if(!wordOk(rawR)){ busy[a] = null; return ""; }
+            var r2 = co.decode(["address"], rawR)[0];
             if(r2 && r2 !== E.ZeroAddress){
-              var back = co.decode(["address"], await call(r2, sA + node.slice(2)))[0];
+              var rawA = await call(r2, sA + node.slice(2));
+              if(!wordOk(rawA)){ busy[a] = null; return ""; }
+              var back = co.decode(["address"], rawA)[0];
               if(lc(back) === a) nm = n.toLowerCase();
             }
           }
         }
       }catch(_){ busy[a] = null; return ""; }
-      try{ localStorage.setItem(NAME + a, JSON.stringify({n: nm, t: Date.now()})); }catch(_){}
+      if(known) put(a, nm);
       busy[a] = null;
       if(nm){ try{ window.dispatchEvent(new CustomEvent("ps-name", {detail:{addr: a, name: nm}})); }catch(_){} }
       return nm;
@@ -500,7 +1274,7 @@ async function psResolve(name){
     return busy[a];
   };
 
-  /* Batch lookup: 4 JSON-RPC batch posts for any number of addresses. Results (including "no name") go into the shared cache. */
+  /* Batch lookup. A real zero resolver is "no name". A missing or short reply is not, so it is not cached. */
   async function callBatch(reqs){
     if(!reqs.length) return [];
     var body = reqs.map(function(q, i){ return {jsonrpc:"2.0", id:i, method:"eth_call", params:[{to:q.to, data:q.data}, "latest"]}; });
@@ -508,13 +1282,17 @@ async function psResolve(name){
       try{
         var r = await fetch(RPCS[k], {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)});
         var j = await r.json();
-        if(Array.isArray(j)){ var out = []; j.forEach(function(x){ out[x.id] = x.result || "0x"; }); return out; }
+        if(Array.isArray(j) && j.length){
+          var out = [];
+          j.forEach(function(x){ if(x && wordOk(x.result)) out[x.id] = x.result; });
+          return out;
+        }
       }catch(_){}
     }
-    return reqs.map(function(){ return "0x"; });
+    var solo = [];
+    for(var i = 0; i < reqs.length; i++) solo[i] = await call(reqs[i].to, reqs[i].data);
+    return solo;
   }
-  function cached(a){ try{ var c = JSON.parse(localStorage.getItem(NAME + a) || "null"); if(c && c.n != null && Date.now() - c.t < 864e5) return c; }catch(_){} return null; }
-  function put(a, n){ try{ localStorage.setItem(NAME + a, JSON.stringify({n: n, t: Date.now()})); }catch(_){} }
   PSW.lookupMany = async function(list){
     var want = []; (list||[]).forEach(function(x){ var a = lc(x); if(/^0x[0-9a-f]{40}$/.test(a) && !cached(a) && want.indexOf(a) < 0) want.push(a); });
     if(!want.length) return;
@@ -526,14 +1304,14 @@ async function psResolve(name){
       var part = want.slice(off, off + 60);
       var rev = part.map(function(a){ return namehash(E, a.slice(2) + ".addr.reverse"); });
       var r1 = await callBatch(rev.map(function(n){ return {to: PNS, data: sR + n.slice(2)}; }));
-      var st = []; part.forEach(function(a, i){ var res = dec("address", r1[i]); if(res && res !== E.ZeroAddress) st.push({a:a, rev:rev[i], res:res}); else put(a, ""); });
+      var st = []; part.forEach(function(a, i){ if(!wordOk(r1[i])) return; var res = dec("address", r1[i]); if(res && res !== E.ZeroAddress) st.push({a:a, rev:rev[i], res:res}); else put(a, ""); });
       var r2 = await callBatch(st.map(function(x){ return {to: x.res, data: sN + x.rev.slice(2)}; }));
-      var st2 = []; st.forEach(function(x, i){ var n = String(dec("string", r2[i]) || "").trim().toLowerCase(); if(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.pls$/.test(n) && n.length <= 64){ x.n = n; x.node = namehash(E, n); st2.push(x); } else put(x.a, ""); });
+      var st2 = []; st.forEach(function(x, i){ if(!wordOk(r2[i])) return; var n = String(dec("string", r2[i]) || "").trim().toLowerCase(); if(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.pls$/.test(n) && n.length <= 64){ x.n = n; x.node = namehash(E, n); st2.push(x); } else put(x.a, ""); });
       var r3 = await callBatch(st2.map(function(x){ return {to: PNS, data: sR + x.node.slice(2)}; }));
-      var st3 = []; st2.forEach(function(x, i){ var res = dec("address", r3[i]); if(res && res !== E.ZeroAddress){ x.res2 = res; st3.push(x); } else put(x.a, ""); });
+      var st3 = []; st2.forEach(function(x, i){ if(!wordOk(r3[i])) return; var res = dec("address", r3[i]); if(res && res !== E.ZeroAddress){ x.res2 = res; st3.push(x); } else put(x.a, ""); });
       var r4 = await callBatch(st3.map(function(x){ return {to: x.res2, data: sA + x.node.slice(2)}; }));
       var got = false;
-      st3.forEach(function(x, i){ var b = dec("address", r4[i]); if(b && lc(b) === x.a){ put(x.a, x.n); got = true; } else put(x.a, ""); });
+      st3.forEach(function(x, i){ if(!wordOk(r4[i])) return; var b = dec("address", r4[i]); if(b && lc(b) === x.a){ put(x.a, x.n); got = true; } else put(x.a, ""); });
       if(got){ try{ window.dispatchEvent(new CustomEvent("ps-name", {detail:{}})); }catch(_){} }
     }
   };
@@ -607,7 +1385,8 @@ var HTT={
   "0x3cf372aa6aaa46edc4b8da86294dec0ddeced632":{pair:"0x9165909161c95b4bfe0bc4d46d3da6e5b2d2fb69",hexDay:4000,iso:"2030-11-14",label:"Nov 14, 2030"},
   "0xe2d03779147a32064511dd2b9d37f66f3eefad7c":{pair:"0x290e43f97a071f7513f55b534b2c196b9efa364c",hexDay:5000,iso:"2033-08-10",label:"Aug 10, 2033"},
   "0xcdbfaf528c7cea55d0aebdb93c218d6f23b24af3":{pair:"0xc6cac89798aadbc2983beaf55cb98ce0c07af42d",hexDay:6000,iso:"2036-05-06",label:"May 6, 2036"},
-  "0x47810bb3ecdc6b080ceb2d39e769f21ff14ab7e9":{pair:"0x0d37481cd2c2e1a309a159fd08d9f6efd0a1f224",hexDay:7000,iso:"2039-01-31",label:"Jan 31, 2039"}
+  "0x47810bb3ecdc6b080ceb2d39e769f21ff14ab7e9":{pair:"0x0d37481cd2c2e1a309a159fd08d9f6efd0a1f224",hexDay:7000,iso:"2039-01-31",label:"Jan 31, 2039"},
+  "0xa737ea6ff4094fedee5a762ca34116207f34b4c6":{pair:"0x1d15746f48d7378dc4f58bd51a182d031ed4640e",hexDay:8000,iso:"2041-10-27",label:"Oct 27, 2041"}
 };
 var WINS=["7","30","90","launch"];
 var WIN_LABEL={"7":"7D","30":"30D","90":"90D","launch":"Since launch"};
@@ -1102,13 +1881,14 @@ const PULSEX = "https://ipfs.app.pulsex.com/#/swap";
 const SWAP_TOPIC = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822";
 const CHAIN = {
   id: 369,
-  rpcs: ["https://rpc.pulsechain.com","https://pulsechain-rpc.publicnode.com","https://rpc-pulsechain.g4mm4.io"],
+  rpcs: ["https://rpc.pulsechain.com"],
   explorer: "https://pulsestrategy369.com/address/",
   blockTimeSec: 10
 };
 CHAIN.publicRpcs = CHAIN.rpcs.slice();
 try{
-  const saved = localStorage.getItem("pv_rpc");
+  let saved = localStorage.getItem("pv_rpc");
+  if(saved && /pulsechainstats|g4mm4\.io|publicnode\.com|pulseheartbeat\.com|hairylabs\.io|pulsechainrpc\.com/i.test(saved)){ localStorage.removeItem("pv_rpc"); saved = ""; }
   if(saved && /^https:\/\/.+/.test(saved)){
     CHAIN.rpcs = CHAIN.publicRpcs.indexOf(saved) !== -1
       ? [saved].concat(CHAIN.publicRpcs.filter(u => u !== saved))
@@ -1121,7 +1901,8 @@ const VAULTS = [
   {key:"HEXstr-4000",token:"HEXstr-4000",assetSym:"HTT-4000",vault:"0x26E1C36F8fcd4fFD6cBf047E91be8E5E8829f61e",asset:"0x3Cf372aA6aAa46eDc4B8da86294deC0DDecED632",quoteSym:"HEX",quote:HEX,quoteDec:8,assetDec:8,tokenDec:8,pair:"0xD1cF5CA96788674C478Ba6C94f5297346910FFc4",htt:{pair:"0x9165909161c95b4bfe0bc4d46d3da6e5b2d2fb69",day:"2030-11-14",hexDay:4000,label:"Nov 14, 2030"}},
   {key:"HEXstr-5000",token:"HEXstr-5000",assetSym:"HTT-5000",vault:"0xa82d3b19929f412A72B5711d97b302d40B14f4F4",asset:"0xE2D03779147A32064511dd2b9D37F66f3EeFAd7C",quoteSym:"HEX",quote:HEX,quoteDec:8,assetDec:8,tokenDec:8,pair:"0xb34f93d1AaAA5E28bcf2379fdF1852773F469701",htt:{pair:"0x290e43f97a071f7513f55b534b2c196b9efa364c",day:"2033-08-10",hexDay:5000,label:"Aug 10, 2033"}},
   {key:"HEXstr-6000",token:"HEXstr-6000",assetSym:"HTT-6000",vault:"0x369206C9566F9982Ba14fd86897D512b6dBC6602",asset:"0xcdBFaf528c7CeA55d0AEbdB93C218D6f23B24af3",quoteSym:"HEX",quote:HEX,quoteDec:8,assetDec:8,tokenDec:8,pair:"0x09a48d046aF49b4D5152838C2623769Ef1787a18",htt:{pair:"0xc6cac89798aadbc2983beaf55cb98ce0c07af42d",day:"2036-05-06",hexDay:6000,label:"May 6, 2036"}},
-  {key:"HEXstr-7000",token:"HEXstr-7000",assetSym:"HTT-7000",vault:"0x9DeE9ee99228931AE9bF579407ff3608aFe231D3",asset:"0x47810bb3ECDc6b080CeB2d39E769F21Ff14AB7E9",quoteSym:"HEX",quote:HEX,quoteDec:8,assetDec:8,tokenDec:8,pair:"0x6F5a5387dd6aDAf5fE5A0340144162785fd6AC7F",htt:{pair:"0x0d37481cd2c2e1a309a159fd08d9f6efd0a1f224",day:"2039-01-31",hexDay:7000,label:"Jan 31, 2039"}}
+  {key:"HEXstr-7000",token:"HEXstr-7000",assetSym:"HTT-7000",vault:"0x9DeE9ee99228931AE9bF579407ff3608aFe231D3",asset:"0x47810bb3ECDc6b080CeB2d39E769F21Ff14AB7E9",quoteSym:"HEX",quote:HEX,quoteDec:8,assetDec:8,tokenDec:8,pair:"0x6F5a5387dd6aDAf5fE5A0340144162785fd6AC7F",htt:{pair:"0x0d37481cd2c2e1a309a159fd08d9f6efd0a1f224",day:"2039-01-31",hexDay:7000,label:"Jan 31, 2039"}},
+  {key:"HEXstr-8000",token:"HEXstr-8000",assetSym:"HTT-8000",vault:"0x17aed837086dcbea89f00c783c1e02fa6b650893",asset:"0xA737EA6FF4094FeDEe5a762CA34116207f34B4c6",quoteSym:"HEX",quote:HEX,quoteDec:8,assetDec:8,tokenDec:8,pair:"0xa402b32Ff063550fdC20b2BC2FF2F4A94aF4F95F",htt:{pair:"0x1d15746f48d7378dc4f58bd51a182d031ed4640e",day:"2041-10-27",hexDay:8000,label:"Oct 27, 2041"}}
 ];
 const VAULT_ABI = [
   "function backingPerToken() view returns (uint256)",
@@ -1513,30 +2294,46 @@ function aprTxt(n){
 async function loadDesk(fullTape){
   if(fullTape===false && document.hidden) return;
   if(fullTape!==false){
-    $("status").textContent = "Reading six vaults, six pools, Vouch, and DAI/WPLS…";
+    $("status").textContent = "Reading seven vaults, Vouch, and DAI/WPLS…";
     $("status").className = "note";
   }
   try{
   const vplsI = new ethers.Interface(VPLS_ABI);
   const pairI = new ethers.Interface(PAIR_ABI);
   const vaultI = new ethers.Interface(VAULT_ABI);
-  const calls = [
-    {to:VPLS, data:vplsI.encodeFunctionData("getRate"), tag:"rate", iface:vplsI, fn:"getRate"},
-    {to:VPLS_PAIR, data:pairI.encodeFunctionData("token0"), tag:"vt0", iface:pairI, fn:"token0"},
-    {to:VPLS_PAIR, data:pairI.encodeFunctionData("getReserves"), tag:"vres", iface:pairI, fn:"getReserves"},
-    {to:DAI_WPLS, data:pairI.encodeFunctionData("token0"), tag:"dt0", iface:pairI, fn:"token0"},
-    {to:DAI_WPLS, data:pairI.encodeFunctionData("getReserves"), tag:"dres", iface:pairI, fn:"getReserves"},
-    {to:HEX_WPLS, data:pairI.encodeFunctionData("token0"), tag:"ht0", iface:pairI, fn:"token0"},
-    {to:HEX_WPLS, data:pairI.encodeFunctionData("getReserves"), tag:"hres", iface:pairI, fn:"getReserves"}
-  ];
+  const calls = [];
+  function deskT0(addr){
+    window._deskT0 = window._deskT0 || {};
+    return window._deskT0[String(addr||"").toLowerCase()] || null;
+  }
+  function rememberT0(addr, t0){
+    if(!addr || !t0) return;
+    window._deskT0 = window._deskT0 || {};
+    window._deskT0[String(addr).toLowerCase()] = t0;
+  }
+  const known = {};
+  function pushT0(addr, tag){
+    const t = deskT0(addr);
+    if(t){ known[tag] = t; return; }
+    calls.push({to:addr, data:pairI.encodeFunctionData("token0"), tag:tag, iface:pairI, fn:"token0"});
+  }
+  calls.push({to:VPLS, data:vplsI.encodeFunctionData("getRate"), tag:"rate", iface:vplsI, fn:"getRate"});
+  pushT0(VPLS_PAIR, "vt0");
+  calls.push({to:VPLS_PAIR, data:pairI.encodeFunctionData("getReserves"), tag:"vres", iface:pairI, fn:"getReserves"});
+  pushT0(DAI_WPLS, "dt0");
+  calls.push({to:DAI_WPLS, data:pairI.encodeFunctionData("getReserves"), tag:"dres", iface:pairI, fn:"getReserves"});
+  pushT0(HEX_WPLS, "ht0");
+  calls.push({to:HEX_WPLS, data:pairI.encodeFunctionData("getReserves"), tag:"hres", iface:pairI, fn:"getReserves"});
   for(const cfg of VAULTS){
     for(const fn of ["backingPerToken","vaultBalance","totalSupply","mintQuotaRemaining","timeToNextEpoch"])
       calls.push({to:cfg.vault, data:vaultI.encodeFunctionData(fn), tag:cfg.key+":"+fn, iface:vaultI, fn});
-    calls.push({to:cfg.pair, data:pairI.encodeFunctionData("token0"), tag:cfg.key+":t0", iface:pairI, fn:"token0"});
-    calls.push({to:cfg.pair, data:pairI.encodeFunctionData("getReserves"), tag:cfg.key+":res", iface:pairI, fn:"getReserves"});
-    calls.push({to:cfg.pair, data:pairI.encodeFunctionData("totalSupply"), tag:cfg.key+":lp", iface:pairI, fn:"totalSupply"});
+    if(cfg.pair){
+      pushT0(cfg.pair, cfg.key+":t0");
+      calls.push({to:cfg.pair, data:pairI.encodeFunctionData("getReserves"), tag:cfg.key+":res", iface:pairI, fn:"getReserves"});
+      calls.push({to:cfg.pair, data:pairI.encodeFunctionData("totalSupply"), tag:cfg.key+":lp", iface:pairI, fn:"totalSupply"});
+    }
     if(cfg.htt){
-      calls.push({to:cfg.htt.pair, data:pairI.encodeFunctionData("token0"), tag:cfg.key+":ht0", iface:pairI, fn:"token0"});
+      pushT0(cfg.htt.pair, cfg.key+":ht0");
       calls.push({to:cfg.htt.pair, data:pairI.encodeFunctionData("getReserves"), tag:cfg.key+":hres", iface:pairI, fn:"getReserves"});
     }
   }
@@ -1555,7 +2352,9 @@ async function loadDesk(fullTape){
     if(!data){ bag[c.tag]=null; return; }
     try{ bag[c.tag]=c.iface.decodeFunctionResult(c.fn, data); }
     catch(_){ bag[c.tag]=null; }
+    if(c.fn==="token0" && bag[c.tag] && bag[c.tag][0]) rememberT0(c.to, bag[c.tag][0]);
   });
+  Object.keys(known).forEach(function(tag){ bag[tag]=[known[tag]]; });
   const rate = bag.rate && bag.rate[0];
   const vt0 = bag.vt0 && bag.vt0[0];
   const vres = bag.vres;
@@ -1589,12 +2388,14 @@ async function loadDesk(fullTape){
     const t0R = bag[cfg.key+":t0"];
     const res = bag[cfg.key+":res"];
     const lpR = bag[cfg.key+":lp"];
-    if(!backingR || !balR || !supR || !quotaR || !tnextR || !t0R || !res || !lpR) continue;
+    if(!backingR || !balR || !supR || !quotaR || !tnextR) continue;
+    if(cfg.pair && (!t0R || !res || !lpR)) continue;
     const backing = backingR[0], bal = balR[0], sup = supR[0], quota = quotaR[0], tnext = tnextR[0];
-    const t0 = t0R[0], lpSup = lpR[0];
+    const t0 = t0R ? t0R[0] : cfg.quote;
+    const lpSup = lpR ? lpR[0] : 0n;
     const back = n18(backing);
-    const dex = quotePer(cfg.vault, cfg.tokenDec, cfg.quote, cfg.quoteDec, t0, res[0], res[1]);
-    const dep = depthOf(cfg.vault, cfg.tokenDec, cfg.quote, cfg.quoteDec, t0, res[0], res[1]);
+    const dex = (t0R && res) ? quotePer(cfg.vault, cfg.tokenDec, cfg.quote, cfg.quoteDec, t0, res[0], res[1]) : null;
+    const dep = (t0R && res) ? depthOf(cfg.vault, cfg.tokenDec, cfg.quote, cfg.quoteDec, t0, res[0], res[1]) : {tok:0, q:0};
     let assetInQuote = null;
     let httPair = null;
     if(cfg.key==="PLSstr") assetInQuote = vouchDex;
@@ -1619,8 +2420,9 @@ async function loadDesk(fullTape){
     const ceil = backingInQuote!=null ? backingInQuote*1.045 : null;
     const dev = (dex!=null && backingInQuote>0) ? (dex/backingInQuote-1)*100 : null;
     const b = band(dev);
-    const quotaOpen = quota>0n && quota < (1n<<255n);
-    const quotaTok = quotaOpen ? nDec(quota, cfg.tokenDec) : (quota>0n ? Infinity : 0);
+    const genesis = quota >= (1n<<255n);
+    const quotaOpen = genesis || (quota>0n && quota < (1n<<255n));
+    const quotaTok = genesis ? Infinity : (quota>0n ? nDec(quota, cfg.tokenDec) : 0);
     if(dex>0) px[cfg.key]=dex;
     const vaultBal = nDec(bal, cfg.assetDec);
     const supply = nDec(sup, cfg.tokenDec);
@@ -1631,7 +2433,7 @@ async function loadDesk(fullTape){
       cfg, back, bal:vaultBal, sup:supply,
       quota, quotaOpen: quotaOpen && quotaTok>0, quotaTok, tnext:Number(tnext),
       dex, assetInQuote, backingInQuote, floor, ceil, dev, band:b,
-      dep, t0, r0:res[0], r1:res[1], chg: chg24(cfg.key, dex),
+      dep, t0, r0:res?res[0]:0n, r1:res?res[1]:0n, chg: chg24(cfg.key, dex),
       dexUsd, backingUsd, tvlUsd, depthUsd: asUsd(dep.q, cfg.quoteSym),
       lpSupply: n18(lpSup)
     };
@@ -1696,7 +2498,7 @@ function paintHolders(){
     const tag = a.kind==="mint"?"mint":a.kind==="buy"?"buy":a.kind==="dex-only"?"DEX":"≈";
     return '<button type="button" class="vpill" data-key="'+v.cfg.key+'" aria-selected="'+(v.cfg.key===state.active)+'">'+v.cfg.token+' <span style="opacity:.7;font-size:10px">'+tag+'</span></button>';
   }).join("");
-  $("holdPills").querySelectorAll(".vpill").forEach(b => b.onclick = () => { state.active=b.dataset.key; state.extra=0; state.trades=[]; paint(); loadTape(true); });
+  $("holdPills").querySelectorAll(".vpill").forEach(b => b.onclick = () => { state.active=b.dataset.key; state.extra=0; state.trades=[]; tapePage=0; paint(); loadTape(true); });
   const a = acquire(r);
   const wrap = r.back>0 ? 1/(r.back*1.045) : null;
   const chip = a.kind==="mint"?'<span class="chip prem">Mint cheaper</span>':a.kind==="buy"?'<span class="chip disc">Buy cheaper</span>':a.kind==="dex-only"?'<span class="chip">Quota closed</span>':'<span class="chip">In range</span>';
@@ -1706,7 +2508,7 @@ function paintHolders(){
     '<div class="stats">'+
       stat("Mint 1 "+r.cfg.token, (a.mintA==null?"—":fmt(a.mintA,4)+' '+r.cfg.assetSym)+'<div class="muted" style="font-size:12px">'+(a.mintQ==null?"—":fmt(a.mintQ,4)+' '+r.cfg.quoteSym)+' · '+fmtUsd(a.mintUsd)+'</div><div class="muted" style="font-size:12px">'+(r.quotaOpen?('quota '+fmtC(r.quotaTok)):'quota closed')+'</div>')+
       stat("Buy 1 on PulseX", (a.dex==null?"—":fmt(a.dex,4)+' '+r.cfg.quoteSym)+'<div class="muted" style="font-size:12px">'+fmtUsd(a.dexUsd)+'</div><div style="margin-top:6px"><a href="'+PULSEX+'?inputCurrency='+r.cfg.quote+'&outputCurrency='+r.cfg.vault+'" target="_blank" rel="noopener">PulseX ↗</a></div>')+
-      stat("Hold "+r.cfg.assetSym+"?", '<div class="copy">Mint '+r.cfg.token+'. Same bag, liquid token, LP pair — and every mint pays the vault.</div>'+(wrap==null?'':'<div class="ok" style="font-size:12px;margin-top:6px">1 '+r.cfg.assetSym+' → '+fmt(wrap,4)+' '+r.cfg.token+'</div>')+'<div style="margin-top:6px"><a href="https://pulsestrategy369.com/vaults">Mint on Vaults</a></div>')+
+      stat("Hold "+r.cfg.assetSym+"?", '<div class="copy">Mint '+r.cfg.token+'. Same bag, liquid token, LP pair — and every mint pays the vault.</div>'+(wrap==null?'':'<div class="ok" style="font-size:12px;margin-top:6px">1 '+r.cfg.assetSym+' → '+fmt(wrap,4)+' '+r.cfg.token+'</div>')+'<div style="margin-top:6px"><a href="https://pulsestrategy369.com/treasury">Mint on Vaults</a></div>')+
       '<div class="stat"><div class="k sand">The floor only rises</div><div class="copy">4% of every mint stays in. More users and more churn through this vault = more backing per token. That\'s the yield for holders of '+r.cfg.token+'.</div></div>'+
     '</div>';
 }
@@ -1973,6 +2775,16 @@ function paintLpPos(){
   const beF= (ilFloorUsd!=null) ? Math.abs(ilFloorUsd)/0.0029 : null;
   const beC= (ilCeilUsd!=null) ? Math.abs(ilCeilUsd)/0.0029 : null;
   const oneLp=lpUsd(r);
+  const tok=r.cfg.token, qsym=r.cfg.quoteSym;
+  function deltaStat(title, afterV, afterQ, nowV, nowQ){
+    if(afterV==null||afterQ==null||nowV==null||nowQ==null) return stat(title, "—");
+    const dV=afterV-nowV, dQ=afterQ-nowQ;
+    if(Math.abs(dV)<=Math.max(Math.abs(nowV),1)*0.0005 && Math.abs(dQ)<=Math.max(Math.abs(nowQ),1)*0.0005){
+      return stat(title, 'Already there<div class="muted" style="font-size:12px">Spot is here. Your stack does not change.</div>');
+    }
+    const line=n=>(n>0?"+":"−")+fmt(Math.abs(n),2);
+    return stat(title, line(dV)+" "+tok+'<div class="muted" style="font-size:12px">'+line(dQ)+" "+qsym+'</div><div class="muted" style="font-size:12px">versus what a withdraw pays now</div>');
+  }
   let slices='<div class="muted" style="font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px">Remove a slice</div><div class="stats" style="margin-bottom:14px">';
   [25,50,75,100].forEach(pct=>{
     slices+=stat(pct+"%", fmt(pos.vaultAmt!=null?pos.vaultAmt*pct/100:null,2)+' '+r.cfg.token+'<div class="muted" style="font-size:12px">+ '+fmt(pos.quoteAmt!=null?pos.quoteAmt*pct/100:null,2)+' '+r.cfg.quoteSym+'</div><div class="muted" style="font-size:12px">'+fmtUsd(pos.usd!=null?pos.usd*pct/100:null)+'</div>');
@@ -1995,6 +2807,8 @@ function paintLpPos(){
     '<div class="stats" style="margin-bottom:14px">'+
       stat("If spot walks to floor", (afterFV==null?"—":fmt(afterFV,2)+' '+r.cfg.token+' + '+fmt(afterFQ,2)+' '+r.cfg.quoteSym)+'<div class="muted" style="font-size:12px">Fees to offset that IL: '+fmtUsd(beF)+(qPx>0 && beF!=null?(' · '+fmtC(beF/qPx)+' '+r.cfg.quoteSym+' volume'):'')+'</div>')+
       stat("If spot walks to ceiling", (afterCV==null?"—":fmt(afterCV,2)+' '+r.cfg.token+' + '+fmt(afterCQ,2)+' '+r.cfg.quoteSym)+'<div class="muted" style="font-size:12px">Fees to offset that IL: '+fmtUsd(beC)+(qPx>0 && beC!=null?(' · '+fmtC(beC/qPx)+' '+r.cfg.quoteSym+' volume'):'')+'</div>')+
+      deltaStat("You give or get · floor", afterFV, afterFQ, pos.vaultAmt, pos.quoteAmt)+
+      deltaStat("You give or get · ceiling", afterCV, afterCQ, pos.vaultAmt, pos.quoteAmt)+
     '</div>'+slices;
 }
 async function lookupWallet(addr){
@@ -2083,7 +2897,7 @@ function paintLp(){
     (hexSidePool(r) ? onePctStat(r) : stat("1 LP token", fmtUsd(oneLp)+'<div class="muted" style="font-size:12px">pool TVL ÷ LP supply</div>'))+
     stat("Volume to offset floor IL", fmtUsd(beF)+'<div class="muted" style="font-size:12px">'+(beF!=null && qPx>0?fmtC(beF/qPx)+' '+r.cfg.quoteSym:'0.29% of swap volume')+'</div>')+
     stat("Volume to offset ceil IL", fmtUsd(beC)+'<div class="muted" style="font-size:12px">'+(beC!=null && qPx>0?fmtC(beC/qPx)+' '+r.cfg.quoteSym:'0.29% of swap volume')+'</div>')+
-    stat("Addresses", '<a href="https://pulsestrategy369.com/address/'+r.cfg.pair+'">pair <span data-ps="'+String(r.cfg.pair).toLowerCase()+'">'+shortAddr(r.cfg.pair)+'</span></a><div><a href="https://pulsestrategy369.com/address/'+r.cfg.vault+'">'+r.cfg.token+' <span data-ps="'+String(r.cfg.vault).toLowerCase()+'">'+shortAddr(r.cfg.vault)+'</span></a></div>');
+    stat("Addresses", (r.cfg.pair?'<a href="https://pulsestrategy369.com/address/'+r.cfg.pair+'">pair <span data-ps="'+String(r.cfg.pair).toLowerCase()+'">'+shortAddr(r.cfg.pair)+'</span></a>':'<span class="muted">HEXstr/HEX pool not created yet</span>')+'<div><a href="https://pulsestrategy369.com/address/'+r.cfg.vault+'">'+r.cfg.token+' <span data-ps="'+String(r.cfg.vault).toLowerCase()+'">'+shortAddr(r.cfg.vault)+'</span></a></div>');
   paintLpPos();
   const n = parseFloat($("lpAmt").value);
   if(!(n>0) || !(r.dep.tok>0)){
@@ -2126,7 +2940,7 @@ function paint(){
     '<span class="chip">HEX <b class="mono" style="color:var(--text)">'+fmtUsd(state.fx.usdPerHex)+'</b></span>'+
     '<span class="chip">vPLS <b class="mono" style="color:var(--text)">'+fmtUsd(vplsUsd)+'</b></span>'+
     '<span class="chip">TVL <b class="mono" style="color:var(--text)">'+fmtUsd(state.tvlUsd)+'</b></span>'+
-    '<span class="chip">RPC '+rpcHost(CHAIN.rpcs[rpcIndex])+'</span>'+
+    '<span class="chip">RPC '+(rpcIsCustom()?"Custom":"Default")+'</span>'+
     '<span class="chip mono">block '+state.head.toLocaleString("en-US")+'</span>';
   const board = $("board");
   board.innerHTML = state.vaults.map(r => {
@@ -2160,7 +2974,7 @@ function paint(){
   $("cards").querySelectorAll(".mcard").forEach(el => el.onclick = () => { state.active=el.dataset.key; state.extra=0; state.trades=[]; paint(); loadTape(true); });
   const s = Math.max(0, (state.vaults[0]?.tnext||0) - Math.floor((Date.now()-state.fetchedAt)/1000));
   const d=Math.floor(s/86400), h=Math.floor((s%86400)/3600), m=Math.floor((s%3600)/60);
-  $("epochNote").innerHTML = 'Epoch resets in <b class="mono" style="color:var(--text)">'+(d?d+"d ":"")+h+"h "+m+"m</b> · six-vault TVL "+fmtUsd(state.tvlUsd)+" · *24h is session-only";
+  $("epochNote").innerHTML = 'Epoch resets in <b class="mono" style="color:var(--text)">'+(d?d+"d ":"")+h+"h "+m+"m</b> · vault TVL "+fmtUsd(state.tvlUsd)+" · *24h is session-only";
   const v = state.vouch;
   const pc = (v.prem!=null && v.prem>=0) ? "sand" : "ok";
   $("vouch").innerHTML =
@@ -2265,6 +3079,10 @@ function paintArb(){
 async function loadTape(reset, range){
   const r = state.vaults.find(x => x.cfg.key===state.active);
   if(!r) return;
+  if(!r.cfg.pair){
+    if(reset) $("tape").innerHTML = '<li class="muted">No HEXstr/HEX pool yet.</li>';
+    return;
+  }
   if(reset) $("tape").innerHTML = '<li class="muted">Reading Swap events…</li>';
   let from, to;
   if(range){
@@ -2276,17 +3094,25 @@ async function loadTape(reset, range){
     from = Math.max(0, (reset?state.head:to) - (reset?span:extraSpan));
   }
   if(to<from) return;
-  const chunk=700;
   const logs=[];
+  let step = 8000;
   try{
-    for(let a=from; a<=to; a+=chunk){
-      const part = await provider.getLogs({
-        address: r.cfg.pair,
-        topics: [SWAP_TOPIC],
-        fromBlock: a,
-        toBlock: Math.min(to, a+chunk-1)
-      });
-      logs.push(...part);
+    for(let a=from; a<=to; ){
+      const b = Math.min(to, a + step - 1);
+      try{
+        const part = await provider.getLogs({
+          address: r.cfg.pair,
+          topics: [SWAP_TOPIC],
+          fromBlock: a,
+          toBlock: b
+        });
+        logs.push(...part);
+        a = b + 1;
+        if(step < 8000) step = Math.min(8000, step * 2);
+      }catch(e){
+        if(b - a + 1 <= 400) throw e;
+        step = Math.max(400, Math.floor(step / 2));
+      }
     }
   }catch(e){
     if(reset) $("tape").innerHTML = '<li class="err">Log range rejected by this RPC. Try a shorter window or another endpoint.</li>';
@@ -2320,6 +3146,8 @@ async function loadTape(reset, range){
   state.trades = uniq;
   paintTapeList();
 }
+let tapePage = 0;
+const TAPE_N = 12;
 function paintTapeList(){
   const r = state.vaults.find(x => x.cfg.key===state.active);
   if(!r) return;
@@ -2331,21 +3159,36 @@ function paintTapeList(){
   $("flowLab").textContent = "Buy "+fmt(buys,2)+" "+r.cfg.quoteSym+" · "+fmtUsd(asUsd(buys,r.cfg.quoteSym))+"   Sell "+fmt(sells,2)+" "+r.cfg.quoteSym+" · "+fmtUsd(asUsd(sells,r.cfg.quoteSym));
   $("flow").innerHTML = '<span style="width:'+bp+'%;background:var(--mint)"></span><span style="width:'+(100-bp)+'%;background:var(--violet)"></span>';
   paintLp();
-  if(!state.trades.length){
+  const pages = Math.max(1, Math.ceil(state.trades.length / TAPE_N) || 1);
+  if(tapePage >= pages) tapePage = pages - 1;
+  if(tapePage < 0) tapePage = 0;
+  const slice = state.trades.slice(tapePage * TAPE_N, tapePage * TAPE_N + TAPE_N);
+  if(!slice.length){
     $("tape").innerHTML = '<li class="muted">No swaps in this window.</li>';
-    return;
+  }else{
+    $("tape").innerHTML = slice.map(t => {
+      const age = t.age<60 ? Math.max(1,Math.round(t.age))+"s ago" : t.age<3600 ? Math.round(t.age/60)+"m ago" : Math.floor(t.age/3600)+"h ago";
+      return '<li><div><span class="'+(t.buy?"buy":"sell")+'">'+(t.buy?"Buy":"Sell")+'</span> <span class="mono">'+fmt(t.amtV,3)+' '+r.cfg.token+'</span> <span class="muted">· '+fmt(t.amtQ,3)+' '+r.cfg.quoteSym+' · '+fmtUsd(asUsd(t.amtQ,r.cfg.quoteSym))+'</span></div>'+
+        '<a class="muted" href="'+CHAIN.explorer.replace(/\/address\/$/,"/tx/")+t.tx+'" target="_blank" rel="noopener">'+age+'</a></li>';
+    }).join("");
   }
-  $("tape").innerHTML = state.trades.map(t => {
-    const age = t.age<60 ? Math.max(1,Math.round(t.age))+"s ago" : t.age<3600 ? Math.round(t.age/60)+"m ago" : Math.floor(t.age/3600)+"h ago";
-    return '<li><div><span class="'+(t.buy?"buy":"sell")+'">'+(t.buy?"Buy":"Sell")+'</span> <span class="mono">'+fmt(t.amtV,3)+' '+r.cfg.token+'</span> <span class="muted">· '+fmt(t.amtQ,3)+' '+r.cfg.quoteSym+' · '+fmtUsd(asUsd(t.amtQ,r.cfg.quoteSym))+'</span></div>'+
-      '<a class="muted" href="'+CHAIN.explorer.replace(/\/address\/$/,"/tx/")+t.tx+'" target="_blank" rel="noopener">'+age+'</a></li>';
-  }).join("");
+  const pager = $("tapePager");
+  if(!pager) return;
+  const newer = tapePage > 0;
+  pager.innerHTML = '<button type="button" class="ghost" id="tapeNewer"'+(newer?"":" disabled")+'>Newer</button><span class="muted">Page '+(tapePage+1)+'</span><button type="button" class="ghost" id="tapeOlder">Older</button>';
+  $("tapeNewer").onclick = () => { if(tapePage>0){ tapePage--; paintTapeList(); } };
+  $("tapeOlder").onclick = () => {
+    if(tapePage < pages-1){ tapePage++; paintTapeList(); return; }
+    state.extra += 3;
+    tapePage++;
+    loadTape(false);
+  };
 }
 function rpcHost(u){ try{ return new URL(u).host; }catch(_){ return u; } }
 function rpcIsCustom(){ return CHAIN.rpcs.length===1 && CHAIN.publicRpcs.indexOf(CHAIN.rpcs[0])===-1; }
 function buildRpcSel(){
   const sel=$("rpcSel");
-  sel.innerHTML = CHAIN.publicRpcs.map(u=>'<option value="'+u+'">'+rpcHost(u)+'</option>').join('') +
+  sel.innerHTML = CHAIN.publicRpcs.map(u=>'<option value="'+u+'">'+(u==="https://rpc.pulsechain.com"?"Default":rpcHost(u))+'</option>').join('') +
     '<option value="__custom">⚙ Custom RPC…</option>';
   if(rpcIsCustom()){ const o=document.createElement("option"); o.value=CHAIN.rpcs[0]; o.textContent="⚙ "+rpcHost(CHAIN.rpcs[0]); sel.insertBefore(o, sel.lastChild); sel.value=CHAIN.rpcs[0]; sel.classList.add("custom"); }
   else sel.value = CHAIN.rpcs[0];
@@ -2360,7 +3203,7 @@ function applyRpc(url){
 }
 $("rpcSel").onchange = function(e){
   if(e.target.value!=="__custom"){ applyRpc(e.target.value); return; }
-  const raw=prompt("RPC endpoint this desk reads from.\nLeave blank to return to the public list.", rpcIsCustom()?CHAIN.rpcs[0]:"");
+  const raw=prompt("RPC endpoint this desk reads from.\nLeave blank to return to Default.", rpcIsCustom()?CHAIN.rpcs[0]:"");
   if(raw===null){ buildRpcSel(); return; }
   const url=raw.trim();
   if(url===""){ applyRpc(null); return; }
@@ -2372,19 +3215,34 @@ $("arbSize").oninput = () => paintArb();
 $("walletBtn").onclick = () => lookupWallet($("wallet").value);
 $("wallet").addEventListener("keydown", e => { if(e.key==="Enter") lookupWallet($("wallet").value); });
 document.querySelectorAll(".hours").forEach(b => b.onclick = () => {
-  state.hours = Number(b.dataset.h); state.extra=0; state.trades=[];
+  state.hours = Number(b.dataset.h); state.extra=0; state.trades=[]; tapePage=0;
   document.querySelectorAll(".hours").forEach(x => x.setAttribute("aria-selected", x===b));
   loadTape(true);
 });
 $("moreBtn").onclick = () => { state.extra += 3; loadTape(false); };
-$("dlLink").onclick = (e) => {
-  e.preventDefault();
-  const blob = new Blob(["<!DOCTYPE html>\n"+document.documentElement.outerHTML], {type:"text/html"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download="PulseStrategymarketdesk-v1.html";
-  a.click(); URL.revokeObjectURL(a.href);
-};
+(function(){
+  var vb = $("verifyBlock");
+  var local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if(local && vb){
+    vb.innerHTML = '<span style="color:var(--mint)">✓ You are running a local copy — no server trust required.</span>';
+    return;
+  }
+  fetch(location.href, {cache:"no-store"}).then(function(res){ return res.arrayBuffer(); }).then(function(buf){
+    return crypto.subtle.digest("SHA-256", buf).then(function(digest){
+      var hex = Array.prototype.map.call(new Uint8Array(digest), function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+      var hashEl = $("fileHash");
+      if(hashEl) hashEl.textContent = hex;
+      $("dlLink").onclick = function(e){
+        e.preventDefault();
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([buf], {type:"text/html"}));
+        a.download = "PulseStrategymarketdesk.html";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+    });
+  }).catch(function(){ var hashEl = $("fileHash"); if(hashEl) hashEl.textContent = "unavailable (fetch blocked)"; });
+})();
 
 $("brandLogo").src = LOGO;
 $("favicon").href = LOGO;
@@ -2398,12 +3256,23 @@ let mktEip = null;
 function paintMktConnect(){
   const b = $("connectBtn");
   if(!b) return;
-  if(!state.account){ b.textContent = "Connect"; b.classList.remove("connected"); return; }
+  if(!state.account){
+    b.textContent = "Connect";
+    b.classList.remove("connected");
+    b.removeAttribute("data-ps");
+    b.removeAttribute("title");
+    return;
+  }
+  b.classList.add("connected");
+  b.setAttribute("data-ps", String(state.account).toLowerCase());
+  b.title = state.account;
   let n = "";
   try{ if(window.PS && PS.nameOf) n = PS.nameOf(state.account) || ""; }catch(_){}
   if(!n && window.PSW){ n = PSW.nameOf(state.account); if(!n) PSW.lookup(state.account); }
+  if(!n){ try{ if(window.PS && PS.want) PS.want(state.account); }catch(_){} }
   b.textContent = n || shortAddr(state.account);
-  b.classList.add("connected");
+  const box = $("wallet");
+  if(box && (!box.value || String(box.value).toLowerCase() === String(state.account).toLowerCase()) && n) box.value = n;
 }
 async function mktFinish(p, kind){
   mktEip = p;
@@ -2507,6 +3376,83 @@ function psDeskApply(){
     r.totalApr = res.combined[w];
   });
 }
+</script>
+<script id="psLiveNav">
+(function(){
+  var host=location.hostname;
+  if(host==="pulsestrategy369.com"||host==="www.pulsestrategy369.com") return;
+  var pages={"":1,strategyswap:1,treasury:1,launcher:1,strategycards:1,market:1,whitepaper:1,swap:1,vaults:1,launch:1,vaultnfts:1,vaultnft:1};
+  document.addEventListener("click",function(ev){
+    var a=ev.target&&ev.target.closest&&ev.target.closest("a");
+    if(!a||!a.getAttribute("href")) return;
+    var u;
+    try{ u=new URL(a.href); }catch(e){ return; }
+    if(u.hostname!=="pulsestrategy369.com"&&u.hostname!=="www.pulsestrategy369.com") return;
+    var bits=u.pathname.split("/").filter(Boolean);
+    if(bits.length>1) return;
+    var seg=bits[0]||"";
+    if(!pages[seg]&&u.pathname!=="/") return;
+    ev.preventDefault();
+    var href=u.origin+u.pathname+u.search+u.hash;
+    var ua=navigator.userAgent||"";
+    if(/Android/i.test(ua)){
+      location.href="intent://"+href.replace(/^https:\/\//i,"")+"#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url="+encodeURIComponent(href)+";end";
+    }else{
+      location.assign(href);
+    }
+  },true);
+})();
+</script>
+<div id="psDisc" hidden>
+  <div class="ps-disc-back" data-psdisc-close></div>
+  <div class="ps-disc-card" role="dialog" aria-modal="true" aria-labelledby="psDiscTitle">
+    <button type="button" class="ps-disc-x" data-psdisc-close aria-label="Close">Close</button>
+    <h2 id="psDiscTitle">Important risk disclosure and disclaimer of liability</h2>
+    <h3>1. Non-custodial</h3>
+    <p>PulseStrategy is autonomous smart contracts on PulseChain, and the pages that talk to them: Verify, StrategySwap, Treasury, TreasuryLauncher, StrategyCards, and Market Desk. It is non-custodial. You keep your keys, your assets, and your wallet. The people who wrote the contracts or published these pages never take custody of what you hold.</p>
+    <h3>2. Immutable. No admin key</h3>
+    <p>The contracts have no admin key, no upgrade, no pause, and no backdoor. After a contract is deployed, no one can change it, stop it, or step into a transaction. A transaction you send is final. No one can recover funds, undo a mistake, or patch a contract that is already live.</p>
+    <h3>3. The risks you take</h3>
+    <p>Using any PulseStrategy page or contract means you take the risks of decentralized finance and of a public chain. That includes:</p>
+    <p><b>Smart contracts.</b> Bugs, exploits, logic errors, or a failure in PulseStrategy or on PulseChain.</p>
+    <p><b>Markets.</b> Price moves, slippage, impermanent loss, and markets that dry up. That can cost you part or all of the assets you use.</p>
+    <p><b>Your own actions.</b> A wrong address, a fake site, or a wallet you can no longer open.</p>
+    <p><b>The law where you live.</b> Rules can change, and they can limit or block your use of PulseStrategy.</p>
+    <h3>4. No warranty</h3>
+    <p>The contracts, these pages, and the whitepaper are provided as-is and as-available. There is no warranty of any kind, including that they are fit for a purpose or that they do not infringe.</p>
+    <p>To the extent the law allows, the people who wrote or published PulseStrategy are not liable for loss of funds, assets, profits, data, or goodwill from using PulseStrategy, or from being unable to use it.</p>
+    <h3>5. Not advice</h3>
+    <p>Nothing here is investment, financial, legal, or tax advice. Nothing here is a recommendation to buy, sell, or hold any asset. Read the code and the whitepaper, and do your own research, before you use PulseStrategy.</p>
+  </div>
+</div>
+<style>
+#psDisc[hidden]{display:none !important}
+#psDisc{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:24px}
+.ps-disc-back{position:absolute;inset:0;background:rgba(6,7,12,.72)}
+.ps-disc-card{position:relative;width:min(640px,100%);max-height:min(78vh,760px);overflow:auto;background:#14161e;color:#e7e9ee;border:1px solid #343848;border-radius:16px;padding:28px 28px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:'Space Grotesk',system-ui,sans-serif}
+.ps-disc-card h2{font-size:18px;line-height:1.35;font-weight:650;margin:0 36px 16px 0;letter-spacing:-0.02em}
+.ps-disc-card h3{font-size:14px;font-weight:650;margin:16px 0 6px}
+.ps-disc-card p{font-size:14px;line-height:1.55;margin:0 0 8px;color:#c8ccd6}
+.ps-disc-card b{color:#f4f6fb;font-weight:650}
+.ps-disc-x{position:absolute;top:14px;right:14px;background:#1c1f2a;color:#e7e9ee;border:1px solid #3a3e4e;border-radius:999px;padding:6px 12px;font:600 12px 'Space Grotesk',system-ui,sans-serif;cursor:pointer}
+.ps-disc{background:none;border:0;padding:0;margin-top:16px;font:inherit;font-size:12px;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.85}
+.ps-disc:hover{opacity:1}
+</style>
+<script>
+(function(){
+  var root=document.getElementById("psDisc");
+  var open=document.getElementById("psDiscOpen");
+  if(!root||!open) return;
+  function show(){ root.hidden=false; }
+  function hide(){ root.hidden=true; }
+  open.addEventListener("click", show);
+  root.addEventListener("click", function(e){
+    if(e.target && e.target.hasAttribute("data-psdisc-close")) hide();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && !root.hidden) hide();
+  });
+})();
 </script>
 </body>
 </html>
