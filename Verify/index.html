@@ -284,6 +284,9 @@ details summary{outline:none}
 @media(prefers-reduced-motion:reduce){.navtab.vaultlink,.navtab.swaplink,.navtab.launchlink,.navtab.paperlink,.navtab.nftlink,.navtab.rhlink{animation:none}}
 .bridgebox{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
 .bridgebox .kicker{font-family:var(--disp);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pulse-soft)}
+.bridgehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bridgego{font-family:var(--disp);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap}
+.bridgego:hover{border-color:var(--pulse);color:#fff}
 .bridgebox .row{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:8px;font-family:var(--mono);font-size:13px}
 .bridgebox.down{border-color:rgba(255,107,90,.45)}
 .bridgegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
@@ -801,7 +804,10 @@ Verify everything.</small>
 </div>
 
 <section class="bridgebox" id="bridgeBox" aria-label="PulseBridge">
-  <div class="kicker">PulseBridge</div>
+  <div class="bridgehead">
+    <div class="kicker">PulseBridge</div>
+    <a class="bridgego" href="https://bridge.pulsechain.com/" target="_blank" rel="noopener">Go to bridge</a>
+  </div>
   <div id="bridgeBody" class="bridgerow"><span>Reading…</span></div>
   <div id="bridgeVals" class="bridgerow"></div>
 </section>
