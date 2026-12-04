@@ -1694,7 +1694,7 @@ const FACTORIES = [
    admin.kind says which getter names the admin: owner(), feeToSetter(), authorizer(). 'none' = no admin getter answers and the source has no admin setter.
    Pulse Check reads that getter live and says so if the answer no longer matches admin.addr. */
 const KNOWN_CONTRACTS = [
-  {addr:"0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8", name:"PulseStrategy Swap Router", dex:"PulseStrategy", type:"router", srcfy:"exact", scan:false, admin:{kind:'none'}, note:"It holds nothing between swaps and has no fee, pause, upgrade or withdraw function. Its one stored address (_activePool) is the pool being swapped with, set before a swap and cleared after.", ps:true},
+  {addr:"0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8", name:"PulseStrategy Swap Router", dex:"PulseStrategy", type:"router", srcfy:"exact", scan:true, admin:{kind:'none'}, note:"It holds nothing between swaps and has no fee, pause, upgrade or withdraw function. Its one stored address (_activePool) is the pool being swapped with, set before a swap and cleared after.", ps:true},
   {addr:"0x98bf93ebf5c380C0e6Ae8e192A7e2AE08edAcc02", name:"PulseX v1 router", dex:"PulseX", type:"router", srcfy:"partial", scan:true, admin:{kind:'none'}, note:"Factory and WPLS are fixed in the code."},
   {addr:"0x165C3410fC91EF562C50559f7d2289fEbed552d9", name:"PulseX v2 router", dex:"PulseX", type:"router", srcfy:"partial", scan:true, admin:{kind:'none'}, note:"Factory and WPLS are fixed in the code."},
   {addr:"0x1715a3E4A142d8b698131108995174F37aEBA10D", name:"PulseX v1 factory", dex:"PulseX", type:"factory", srcfy:"partial", scan:true, admin:{kind:"feeToSetter",addr:"0x3a27c0a67d6bbc3dc024af200bb309cb1fe1f091",wallet:true,powers:"The feeToSetter can switch the protocol fee on or off (setFeeTo) and hand that role to someone else (setFeeToSetter). It cannot move pool funds, change pair code, or touch a swap."}},
@@ -3220,7 +3220,7 @@ async function rkStamp(addr){
   return [hexToBig(balHex).toString(), String(hexToNum(nonceHex))].concat((raw||[]).map(h=>h?String(h).replace(/^0x/,'').slice(0,64):'')).join('|');
 }
 /* Bump this when Pulse Check's rules change. A scan saved under older rules no longer matches, so it is run again instead of shown from the browser. */
-const PV_SAFE_LOGIC = 'r2';
+const PV_SAFE_LOGIC = 'r3';
 async function pvSafeSig(addr){
   const views = ['18160ddd','8da5cb5b','893d20e8','5c975abb','4ada218b','ffb54a99','bbc0c742','8091f3bf','f771cb65','a985ceef','7dfcbe34','4f7041a5','cc1776d3','8c0b5e22','4a62bb65'];
   const [raw, impl, beacon] = await Promise.all([
@@ -3234,7 +3234,30 @@ async function pvSafeSig(addr){
   }
   const codeSig = (cur && String(cur.addr).toLowerCase()===String(addr).toLowerCase() && cur.code) ? keccak256(hexBytes(cur.code)) : '';
   const bits = (raw||[]).map(h => h ? String(h).replace(/^0x/,'').slice(0,64) : '');
-  return codeSig+'|'+bits.join(',')+'|'+String(impl||'')+'|'+String(beacon||'')+'|'+String(bimpl||'')+'|'+PV_SAFE_LOGIC;
+  const reg = await pvRegStamp(addr);
+  return codeSig+'|'+bits.join(',')+'|'+String(impl||'')+'|'+String(beacon||'')+'|'+String(bimpl||'')+'|'+PV_SAFE_LOGIC+'|v:'+reg;
+}
+async function pvRegStamp(addr){
+  let st, ps;
+  try{
+    [st, ps] = await Promise.all([
+      sourcifyStatus(addr).catch(()=>undefined),
+      probePulseScan(addr).catch(()=>null)
+    ]);
+  }catch(e){ st = undefined; ps = null; }
+  return verifyReg(st, ps);
+}
+function pvFillUnread(sig, prev){
+  if(!sig || !prev) return sig;
+  const a = String(sig).split('|v:');
+  const b = String(prev).split('|v:');
+  if(a.length<2 || b.length<2) return sig;
+  const curP = a[1].split('/');
+  const oldP = b[1].split('/');
+  if(curP.length<2 || oldP.length<2) return sig;
+  const s = curP[0]==='?' && oldP[0]!=='?' ? oldP[0] : curP[0];
+  const p = curP[1]==='?' && oldP[1]!=='?' ? oldP[1] : curP[1];
+  return a[0]+'|v:'+s+'/'+p;
 }
 function rkTierOf(safety){
   if(safety>=90) return {id:'S', fun:'Fort Knox', emoji:'🏰'};
@@ -6328,7 +6351,7 @@ function renderOverview(){
   if(c.isContract) fillSourcifyBadge(c.addr);
   $('d-body').innerHTML = `
     <div class="kv">
-      <div class="k">Address</div><div class="v"><span data-ps="${esc(String(c.addr).toLowerCase())}">${esc(short(c.addr,12))}</span>${copyBtn(c.addr)} ${c.isContract?'<span class="badge info">Contract</span>':'<span class="badge ok">Wallet</span>'} ${c.token?`<span class="badge ok">${esc(c.token.symbol)} token</span>`:''} ${c.isContract?'<span class="badge info" id="srcfy-badge">Sourcify: checking…</span>':''}</div>
+      <div class="k">Address</div><div class="v"><span data-ps="${esc(String(c.addr).toLowerCase())}">${esc(short(c.addr,12))}</span>${copyBtn(c.addr)} ${c.isContract?'<span class="badge info">Contract</span>':'<span class="badge ok">Wallet</span>'} ${c.token?`<span class="badge ok">${esc(c.token.symbol)} token</span>`:''} ${c.isContract?'<span class="badge info" id="srcfy-badge">Sourcify: checking…</span> <span class="badge info" id="scan-badge">PulseScan: checking…</span>':''}</div>
       ${c.isContract && knownContract(c.addr) ? `<div class="k">Known as</div><div class="v" style="word-break:normal;font-family:var(--body)">${knownBadgeHtml(knownContract(c.addr))}</div>` : ''}
       <div class="k">Balance</div><div class="v" id="ov-bal">${fmtPLS(c.bal)} PLS</div>
       <div class="k">Tx count</div><div class="v" id="ov-nonce">${c.nonce.toLocaleString('en-US')} <span class="unit">(outgoing nonce)</span></div>
@@ -6348,78 +6371,61 @@ function renderOverview(){
 
 async function loadRecentTxs(addr){
   const el = $('recent-txs'); if(!el) return;
-  const render = rows => { if(!cur || cur.addr === addr) el.innerHTML = rows; };
-  const row = (hash, out, other, tsSec, failed, valWei) => `<div class="txrow">
-      <span><span class="badge ${out ? 'warn' : 'ok'}">${out ? 'OUT' : 'IN'}</span> ${linkTx(hash)}${failed ? ' <span class="badge fail">failed</span>' : ''}<br>
-      <span style="color:var(--faint)">${out ? 'to' : 'from'} ${other ? `<a data-ps="${esc(String(other).toLowerCase())}" data-addr="${esc(other)}">${esc(short(other,6))}</a>` : 'contract creation'} · ${ago(tsSec)}</span></span>
-      <span class="val">${fmtPLS(valWei,4)} PLS</span></div>`;
+  const mine = () => cur && String(cur.addr).toLowerCase()===String(addr).toLowerCase();
+  /* A contract call does not change that contract's nonce, and a router often ends at the same PLS balance.
+     Those two numbers cannot tell us the list is current. Always ask the index. Paint ages now, never from saved text. */
+  const row = (t) => {
+    const out = !!t.out;
+    const other = t.other || '';
+    const tsSec = Number(t.ts)||0;
+    let v = 0n; try{ v = BigInt(t.val||'0'); }catch(e){}
+    const when = tsSec ? (ago(tsSec)+' · '+new Date(tsSec*1000).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})) : 'time unknown';
+    return `<div class="txrow">
+      <span><span class="badge ${out ? 'warn' : 'ok'}">${out ? 'OUT' : 'IN'}</span> ${linkTx(t.hash)}${t.failed ? ' <span class="badge fail">failed</span>' : ''}<br>
+      <span style="color:var(--faint)">${out ? 'to' : 'from'} ${other ? `<a data-ps="${esc(String(other).toLowerCase())}" data-addr="${esc(other)}">${esc(short(other,6))}</a>` : 'contract creation'} · ${when}</span></span>
+      <span class="val">${fmtPLS(v,4)} PLS</span></div>`;
+  };
+  const paint = (items) => { if(mine()) el.innerHTML = items.length ? items.map(row).join('') : '<div class="hint">No transactions found for this address yet.</div>'; };
   const hit = pvGet('tx', addr);
-  if(hit && hit.html) el.innerHTML = hit.html;
-  let sig = '';
-  try{
-    if(cur && cur.addr===addr && cur.stampAt && Date.now()-cur.stampAt<4000){
-      sig = cur.nonce+'|'+cur.bal.toString();
-    }else{
-      const [balHex, nonceHex] = await Promise.all([
-        rpc('eth_getBalance',[addr,'latest']),
-        rpc('eth_getTransactionCount',[addr,'latest'])
-      ]);
-      if(!cur || cur.addr!==addr) return;
-      cur.bal = hexToBig(balHex);
-      cur.nonce = hexToNum(nonceHex);
-      cur.stampAt = Date.now();
-      sig = cur.nonce+'|'+cur.bal.toString();
-      const balNode = $('ov-bal'), nNode = $('ov-nonce');
-      if(balNode) balNode.textContent = fmtPLS(cur.bal)+' PLS';
-      if(nNode) nNode.innerHTML = cur.nonce.toLocaleString('en-US')+' <span class="unit">(outgoing nonce)</span>';
-    }
-  }catch(e){
-    if(hit && hit.html) return;
-  }
-  if(hit && hit.html && hit.sig===sig){
-    el.innerHTML = hit.html;
-    if(!el.querySelector('[data-pvkeep]')) el.insertAdjacentHTML('beforeend', pvKeptNote());
-    return;
-  }
+  if(hit && Array.isArray(hit.rows)) paint(hit.rows);
   const [listJ, v2J] = await Promise.all([
-    fetch(SCAN_API + '?module=account&action=txlist&address=' + addr + '&page=1&offset=10', {signal: AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).catch(e=>({_err:e})),
+    fetch(SCAN_API + '?module=account&action=txlist&address=' + addr + '&page=1&offset=10&sort=desc', {signal: AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).catch(e=>({_err:e})),
     fetch('https://api.scan.pulsechain.com/api/v2/addresses/' + addr + '/transactions', {signal: AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).catch(e=>({_err:e}))
   ]);
-  if(!cur || cur.addr !== addr) return;
-  let html = '';
-  if(listJ && !listJ._err && Array.isArray(listJ.result) && listJ.result.length){
-    html = listJ.result.slice(0,10).map(t=>{
+  if(!mine()) return;
+  const norm = (hash, out, other, ts, failed, val) => ({hash:String(hash||''), out:!!out, other:other?String(other):'', ts:Number(ts)||0, failed:!!failed, val:String(val)});
+  let items = null;
+  if(listJ && !listJ._err && Array.isArray(listJ.result)){
+    items = listJ.result.map(t=>{
       const out = t.from && t.from.toLowerCase() === addr.toLowerCase();
       let v = 0n; try{ v = BigInt(t.value || '0'); }catch(e){}
-      return row(t.hash, out, out ? t.to : t.from, parseInt(t.timeStamp,10), t.isError === '1' || t.txreceipt_status === '0', v);
-    }).join('');
-  }else{
-    const items = v2J && !v2J._err ? (v2J.items || []) : null;
-    if(items && items.length){
-      html = items.slice(0,10).map(t=>{
-        const fromH = t.from && (t.from.hash || t.from);
-        const toH = t.to && (t.to.hash || t.to);
-        const out = fromH && String(fromH).toLowerCase() === addr.toLowerCase();
-        let v = 0n; try{ v = BigInt(t.value || '0'); }catch(e){}
-        const ts = t.timestamp ? Math.floor(new Date(t.timestamp).getTime()/1000) : 0;
-        const failed = t.status ? t.status !== 'ok' : (t.result ? t.result !== 'success' : false);
-        return row(t.hash, out, out ? toH : fromH, ts, failed, v);
-      }).join('');
-    }else if((listJ && Array.isArray(listJ.result) && !listJ.result.length) || (items && !items.length)){
-      html = '<div class="hint">No transactions found for this address yet.</div>';
-    }
+      return norm(t.hash, out, out ? t.to : t.from, parseInt(t.timeStamp,10), t.isError === '1' || t.txreceipt_status === '0', v);
+    });
+  }else if(v2J && !v2J._err && Array.isArray(v2J.items)){
+    items = v2J.items.map(t=>{
+      const fromH = t.from && (t.from.hash || t.from);
+      const toH = t.to && (t.to.hash || t.to);
+      const out = fromH && String(fromH).toLowerCase() === addr.toLowerCase();
+      let v = 0n; try{ v = BigInt(t.value || '0'); }catch(e){}
+      const ts = t.timestamp ? Math.floor(new Date(t.timestamp).getTime()/1000) : 0;
+      const failed = t.status ? t.status !== 'ok' : (t.result ? t.result !== 'success' : false);
+      return norm(t.hash, out, out ? toH : fromH, ts, failed, v);
+    });
   }
-  if(html){
-    render(html);
-    if(sig) pvPut('tx', addr, {sig, html});
+  if(items){
+    items.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    items = items.filter(t=>t.hash).slice(0,10);
+    paint(items);
+    pvPut('tx', addr, {rows: items});
     return;
   }
+  if(hit && Array.isArray(hit.rows)) return;
   const notes = [];
   if(listJ && listJ._err) notes.push('txlist: unreachable');
-  else if(listJ && listJ.message) notes.push('txlist: ' + esc(String(listJ.message)));
+  else if(listJ && listJ.message && !Array.isArray(listJ.result)) notes.push('txlist: ' + esc(String(listJ.message)));
   if(v2J && v2J._err) notes.push('api v2: unreachable');
-  render(`<div class="hint">History unavailable right now${notes.length ? ' ('+notes.join(' · ')+')' : ''} — view it on
-    <a href="https://ipfs.scan.pulsechain.com/address/${esc(addr)}" target="_blank" rel="noopener">PulseChain Scan ↗</a>.</div>`);
+  el.innerHTML = `<div class="hint">History unavailable right now${notes.length ? ' ('+notes.join(' · ')+')' : ''} — view it on
+    <a href="https://ipfs.scan.pulsechain.com/address/${esc(addr)}" target="_blank" rel="noopener">PulseChain Scan ↗</a>.</div>`;
 }
 
 /* ================= search ================= */
@@ -8928,7 +8934,7 @@ function knownBadgeHtml(k){
 async function knownContractRows(k, addr, regLine, push){
   const ad = k.admin;
   const head = (k.ps ? 'This is the PulseStrategy Swap Router. ' : k.name+' is a '+k.dex+' '+k.type+'. ')+'It is on the known-contracts list that the PulseStrategy Swap page uses. ';
-  const src = 'Source: '+knownSrcText(k)+'. ';
+  const src = (regLine ? ('Source: '+regLine+'. ') : ('Source: '+knownSrcText(k)+'. '));
   const note = k.note ? ' '+k.note : '';
   const lbl = k.ps ? 'PulseStrategy Swap Router, no admin' : 'Known contract: '+k.name;
   if(ad.kind==='none'){
@@ -8995,12 +9001,12 @@ async function runSafety(){
   const addr = cur.addr, code = (cur.code||'').toLowerCase();
   const isInc = addr.toLowerCase()==='0x2fa878ab3f87cc1c9737fc071108f904c0b0c95d';
   const saved = pvGet('safe', addr);
+  let sigNow = '';
   if(saved && saved.html && saved.sig){
     if(pvHere(addr,'safety')) $('d-body').innerHTML = saved.html;
-    let sig = '';
-    try{ sig = await pvSafeSig(addr); }catch(e){ return; }
+    try{ sigNow = pvFillUnread(await pvSafeSig(addr), saved.sig); }catch(e){ return; }
     if(!pvHere(addr,'safety')) return;
-    if(sig===saved.sig){
+    if(sigNow===saved.sig){
       if(!$('d-body').querySelector('[data-pvkeep]')) $('d-body').insertAdjacentHTML('beforeend', pvKeptNote());
       return;
     }
@@ -9100,7 +9106,7 @@ async function runSafety(){
   const selfHas = !!(sourcifySrc || scanSrc);
   const hasSource = selfHas || implHas;
   const sBit = sourcifySrc ? ('Sourcify '+(sourcifyMeta.match||'match')) : (implSourcifySrc ? ('implementation Sourcify '+(implSourcify.match||'match')) : 'not on Sourcify');
-  const pBit = scanSrc ? ('PulseScan '+(scanMeta.partial?'partial match':'verified')) : (implScanSrc ? ('implementation PulseScan '+(implScan && implScan.partial?'partial match':'verified')) : (onScan ? 'PulseScan verified, source text missing' : (scanMeta ? 'not on PulseScan' : 'PulseScan unread')));
+  const pBit = scanSrc ? ('PulseScan '+(scanMeta.partial?'partial match':'exact match')) : (implScanSrc ? ('implementation PulseScan '+(implScan && implScan.partial?'partial match':'exact match')) : (onScan ? 'PulseScan verified, source text missing' : (scanMeta ? 'not on PulseScan' : 'PulseScan unread')));
   const regLine = sBit+' · '+pBit;
   const walletLists = scanWalletLists(flattenSources(meta));
   const walletFlag = walletLists.some(L=>L.kind==='tax'||L.kind==='block');
@@ -9746,8 +9752,11 @@ async function runSafety(){
     <b>What it still cannot see:</b> wallets below PulseScan’s top 50, so many medium wallets can still add up, the unlock date on a locker this scan does not recognize by name, copied-contract reputation, a tax that only appears after you have held for a while, fee-excluded wallets on unverified code, and traps in unverified bytecode under names that are not in the dictionary. On a proxy, this scan reads the implementation. If that implementation is unverified, custom admin names cannot be confirmed. Unverified on both Sourcify and PulseScan is capped at 84. A 100 means source from one of those was read and none of the tests above failed. A missing function is skipped — an empty answer is not a live owner and not “trading closed.”</div>`;
   if(pvHere(addr,'safety')) $('d-body').innerHTML = safeHtml;
   try{
-    const sig = await pvSafeSig(addr);
-    if(cur && String(cur.addr).toLowerCase()===String(addr).toLowerCase()) pvPut('safe', addr, {sig, html: safeHtml});
+    if(sigNow.indexOf('?')>=0) sigNow = '';
+    if(!sigNow){
+      try{ sigNow = await pvSafeSig(addr); }catch(e){ sigNow = ''; }
+    }
+    if(sigNow && cur && String(cur.addr).toLowerCase()===String(addr).toLowerCase()) pvPut('safe', addr, {sig: sigNow, html: safeHtml});
   }catch(e){}
 }
 
@@ -9819,6 +9828,7 @@ async function probePulseScan(addr){
         const partial = !!j.is_partially_verified;
         return {ok:true, partial, name:j.name||'', compiler:j.compiler_version||''};
       }
+      if(j.is_verified === false) return {ok:false};
     }
   }catch(e){}
   try{
@@ -9826,7 +9836,7 @@ async function probePulseScan(addr){
     if(r.ok){
       const j = await r.json();
       if(j.is_verified) return {ok:true, partial:false, name:j.name||''};
-      return {ok:false};
+      if(j.is_verified === false) return {ok:false};
     }
   }catch(e){}
   try{
@@ -9835,9 +9845,10 @@ async function probePulseScan(addr){
       const j = await r.json();
       const it = j.result && j.result[0];
       if(it && it.SourceCode) return {ok:true, partial:false, name:it.ContractName||'', compiler:it.CompilerVersion||''};
+      if(it && (it.ABI === 'Contract source code not verified' || it.SourceCode === '')) return {ok:false};
     }
   }catch(e){}
-  return {ok:false};
+  return null;
 }
 function pulseScanBox(addr, ps){
   const scanLink = `https://ipfs.scan.pulsechain.com/address/${addr}?tab=contract`;
@@ -9851,23 +9862,62 @@ function pulseScanBox(addr, ps){
     ${who}The source published to PulseScan recompiles to <i>exactly</i> the bytecode deployed at ${short(addr,8)}, metadata included.
     <div style="margin-top:10px"><a href="${scanLink}" target="_blank" rel="noopener">View source on PulseScan ↗</a></div></div>`;
 }
+function sourcifyBox(addr, st){
+  const repoLink = esc('https://repo.sourcify.dev/369/'+addr);
+  if(st==='full'){
+    return `<div class="okbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">✓ VERIFIED ON SOURCIFY — EXACT MATCH</div>
+      The source published to Sourcify recompiles to <i>exactly</i> the bytecode deployed at ${esc(short(addr,8))}, metadata included. This is the strongest verification Sourcify gives.
+      <div style="margin-top:10px"><a href="${repoLink}" target="_blank" rel="noopener">View full source on Sourcify ↗</a></div></div>`;
+  }
+  if(st==='partial'){
+    return `<div class="warnbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">✓ VERIFIED ON SOURCIFY — PARTIAL MATCH</div>
+      The deployed runtime bytecode matches the published source, but the metadata differs slightly (often just comments, variable names, or a different source path). The logic is verified; the packaging isn't identical.
+      <div style="margin-top:10px"><a href="${repoLink}" target="_blank" rel="noopener">View full source on Sourcify ↗</a></div></div>`;
+  }
+  if(st===undefined){
+    return `<div class="errbox">Couldn't reach Sourcify right now. <a onclick="showSourcifyVerdict(cur&&cur.addr)">Retry</a> — or check directly at <a href="${repoLink}" target="_blank" rel="noopener">Sourcify ↗</a>.</div>`;
+  }
+  return `<div class="warnbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">NOT VERIFIED ON SOURCIFY</div>
+    No published source for this contract on Sourcify. That doesn't mean it's unsafe. It may still be verified on PulseScan.
+    <div style="margin-top:10px"><a href="https://sourcify.dev/#/lookup/${esc(addr)}" target="_blank" rel="noopener">Double-check on Sourcify ↗</a></div></div>`;
+}
+function pulseScanMiss(addr){
+  return `<div class="warnbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">NOT VERIFIED ON PULSESCAN</div>
+    No published source for this contract on PulseScan.
+    <div style="margin-top:10px"><a href="https://ipfs.scan.pulsechain.com/address/${esc(addr)}?tab=contract" target="_blank" rel="noopener">Check PulseScan ↗</a></div></div>`;
+}
+function pulseScanDown(){
+  return `<div class="errbox">Couldn't reach PulseScan right now. <a onclick="showSourcifyVerdict(cur&&cur.addr)">Retry</a>.</div>`;
+}
+function verifyReg(st, ps){
+  const s = st==='full' ? 'exact' : st==='partial' ? 'partial' : st===null ? 'none' : '?';
+  const p = ps==null ? '?' : ps.ok ? (ps.partial ? 'partial' : 'exact') : 'none';
+  return s+'/'+p;
+}
 async function fillSourcifyBadge(addr){
-  const st = await sourcifyStatus(addr);
+  const mine = String(addr).toLowerCase();
+  const still = ()=> cur && String(cur.addr).toLowerCase()===mine;
+  let st, ps;
+  try{
+    [st, ps] = await Promise.all([
+      sourcifyStatus(addr).catch(()=>undefined),
+      probePulseScan(addr).catch(()=>null)
+    ]);
+  }catch(e){ st = undefined; ps = null; }
+  if(!still()) return;
   const el = document.getElementById('srcfy-badge');
-  if(!el) return;
-  if(st === 'full'){ el.className = 'badge ok'; el.textContent = 'Sourcify ✓ exact match'; }
-  else if(st){ el.className = 'badge warn'; el.textContent = 'Sourcify: partial match'; }
-  else if(st === undefined){ el.className = 'badge info'; el.textContent = 'Sourcify unreachable'; }
-  else {
-    try{
-      const ps = await probePulseScan(addr);
-      if(ps && ps.ok){
-        el.className = ps.partial ? 'badge warn' : 'badge ok';
-        el.textContent = ps.partial ? 'PulseScan: partial match' : 'PulseScan ✓ exact match';
-        return;
-      }
-    }catch(e){}
-    el.className = 'badge info'; el.textContent = 'not on Sourcify';
+  const scanEl = document.getElementById('scan-badge');
+  if(el){
+    if(st === 'full'){ el.className = 'badge ok'; el.textContent = 'Sourcify ✓ exact match'; }
+    else if(st){ el.className = 'badge warn'; el.textContent = 'Sourcify: partial match'; }
+    else if(st === undefined){ el.className = 'badge info'; el.textContent = 'Sourcify unreachable'; }
+    else { el.className = 'badge info'; el.textContent = 'not on Sourcify'; }
+  }
+  if(scanEl){
+    if(ps && ps.ok && !ps.partial){ scanEl.className = 'badge ok'; scanEl.textContent = 'PulseScan ✓ exact match'; }
+    else if(ps && ps.ok){ scanEl.className = 'badge warn'; scanEl.textContent = 'PulseScan: partial match'; }
+    else if(ps == null){ scanEl.className = 'badge info'; scanEl.textContent = 'PulseScan unreachable'; }
+    else { scanEl.className = 'badge info'; scanEl.textContent = 'not on PulseScan'; }
   }
 }
 function _mdToMeta(addr, md, sources, matchLabel){
@@ -10039,20 +10089,15 @@ function renderVerify(){
   const addr = cur.addr;
   const codeSig = pvCodeSig(addr);
   const hit = pvGet('ver', addr);
-  const fresh = !!(hit && hit.html && hit.code && codeSig && hit.code===codeSig && Date.now()-(hit.at||0) < 6*3600*1000);
+  const sameCode = !!(hit && hit.html && hit.code && codeSig && hit.code===codeSig);
   $('d-body').innerHTML = `
-    <div id="v-status">${fresh ? hit.html : '<div class="loading"><span class="spin"></span><br>Checking Sourcify…</div>'}</div>
+    <div id="v-status">${sameCode ? hit.html : '<div class="loading"><span class="spin"></span><br>Checking Sourcify and PulseScan…</div>'}</div>
     <div class="toolbar" style="margin-top:12px">
       <button class="btn-ghost" onclick="inspectBytecode()">🔬 Inspect raw bytecode</button>
     </div>
     <div class="hint">The inspector reads every function this contract exposes straight from its on-chain bytecode — works even for contracts nobody has verified anywhere.</div>
     <div id="v-out"></div>
-    <div class="small-note"><b>What "verified" means:</b> the developer published the original Solidity source to <a href="https://sourcify.dev" target="_blank" rel="noopener">Sourcify</a>, the open source repository, and Sourcify recompiled it and confirmed it produces the exact bytecode deployed here. An <b>exact match</b> means even the metadata lines up; a <b>partial match</b> means the runtime code matches but metadata (like comments) may differ. Not being on Sourcify isn't proof of anything bad — many safe contracts are only verified elsewhere.</div>`;
-  if(fresh){
-    const box = $('v-status');
-    if(box && !box.querySelector('[data-pvkeep]')) box.insertAdjacentHTML('beforeend', pvKeptNote());
-    return;
-  }
+    <div class="small-note"><b>What "verified" means:</b> the developer published the original Solidity source, and the registry recompiled it against the bytecode deployed here. An <b>exact match</b> means even the metadata lines up; a <b>partial match</b> means the runtime code matches but metadata (like comments) may differ. This tab checks both <a href="https://sourcify.dev" target="_blank" rel="noopener">Sourcify</a> and <a href="https://ipfs.scan.pulsechain.com" target="_blank" rel="noopener">PulseScan</a>. A contract can be an exact match on one and missing on the other. Not being listed is not proof of anything bad.</div>`;
   showSourcifyVerdict(addr);
 }
 async function showSourcifyVerdict(addr){
@@ -10060,43 +10105,38 @@ async function showSourcifyVerdict(addr){
   if(!isAddr(addr)){ box.innerHTML = '<div class="errbox">Not a valid address.</div>'; return; }
   const codeSig = pvCodeSig(addr);
   const hit = pvGet('ver', addr);
-  if(hit && hit.html && hit.code && codeSig && hit.code===codeSig && Date.now()-(hit.at||0) < 6*3600*1000){
-    box.innerHTML = hit.html;
-    if(!box.querySelector('[data-pvkeep]')) box.insertAdjacentHTML('beforeend', pvKeptNote());
-    return;
-  }
-  const paint = (html, save)=>{
-    const el = $('v-status');
-    if(!el || !pvHere(addr,'verify')) return;
-    el.innerHTML = html;
-    if(save && codeSig) pvPut('ver', addr, {code: codeSig, html});
-  };
-  let st;
-  try{ st = await sourcifyStatus(addr); }catch(e){ st = undefined; }
+  const sameCode = !!(hit && hit.html && hit.code && codeSig && hit.code===codeSig);
+  let st, ps;
+  try{
+    [st, ps] = await Promise.all([
+      sourcifyStatus(addr).catch(()=>undefined),
+      probePulseScan(addr).catch(()=>null)
+    ]);
+  }catch(e){ st = undefined; ps = null; }
   if(!pvHere(addr,'verify')) return;
-  const repoLink = esc(`https://repo.sourcify.dev/369/${addr}`);
-  if(st === 'full'){
-    paint(`<div class="okbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">✓ VERIFIED ON SOURCIFY — EXACT MATCH</div>
-      The source published to Sourcify recompiles to <i>exactly</i> the bytecode deployed at ${esc(short(addr,8))}, metadata included. This is the strongest verification Sourcify gives.
-      <div style="margin-top:10px"><a href="${repoLink}" target="_blank" rel="noopener">View full source & files on Sourcify ↗</a></div></div>`, true);
-  } else if(st === 'partial'){
-    paint(`<div class="warnbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">✓ VERIFIED ON SOURCIFY — PARTIAL MATCH</div>
-      The deployed runtime bytecode matches the published source, but the metadata differs slightly (often just comments, variable names, or a different source path). The logic is verified; the packaging isn't identical.
-      <div style="margin-top:10px"><a href="${repoLink}" target="_blank" rel="noopener">View full source & files on Sourcify ↗</a></div></div>`, true);
-  } else if(st === undefined){
-    paint(`<div class="errbox">Couldn't reach Sourcify right now. <a onclick="showSourcifyVerdict(cur&&cur.addr)">Retry</a> — or check directly at <a href="${repoLink}" target="_blank" rel="noopener">Sourcify ↗</a>. Registry checks: ${esc((window._regNotes||[]).join(' · ')||'—')}</div>`, false);
-  } else {
-    let ps = null;
-    try{ ps = await probePulseScan(addr); }catch(e){}
-    if(!pvHere(addr,'verify')) return;
-    if(ps && ps.ok){
-      paint(pulseScanBox(addr, ps), true);
-      return;
+  let reg = verifyReg(st, ps);
+  if(reg.indexOf('?')>=0 && hit && hit.reg){
+    const curP = reg.split('/');
+    const oldP = String(hit.reg).split('/');
+    if(curP.length===2 && oldP.length===2){
+      reg = (curP[0]==='?' ? oldP[0] : curP[0])+'/'+(curP[1]==='?' ? oldP[1] : curP[1]);
     }
-    paint(`<div class="warnbox"><div style="font-family:var(--disp);font-size:15px;margin-bottom:6px">NOT VERIFIED ON SOURCIFY</div>
-      No published source for this contract on Sourcify. That doesn't mean it's unsafe — it may be verified on a block explorer instead, or simply never submitted to Sourcify. Use the bytecode inspector below to see what it can actually do, and run <b>Pulse Check</b>.
-      <div style="margin-top:10px"><a href="https://sourcify.dev/#/lookup/${addr}" target="_blank" rel="noopener">Double-check on Sourcify ↗</a></div></div>`, true);
   }
+  const keep = ()=>{
+    const el = $('v-status');
+    if(!el || !hit) return;
+    el.innerHTML = hit.html;
+    if(!el.querySelector('[data-pvkeep]')) el.insertAdjacentHTML('beforeend', pvKeptNote());
+  };
+  if(sameCode && hit.reg && hit.reg===reg && reg.indexOf('?')<0){ keep(); return; }
+  if(sameCode && hit.reg && reg.indexOf('?')>=0){ keep(); return; }
+  const sBox = sourcifyBox(addr, st);
+  const pBox = ps==null ? pulseScanDown() : (ps.ok ? pulseScanBox(addr, ps) : pulseScanMiss(addr));
+  const html = sBox + pBox;
+  const el = $('v-status');
+  if(!el || !pvHere(addr,'verify')) return;
+  el.innerHTML = html;
+  if(codeSig && reg.indexOf('?')<0) pvPut('ver', addr, {code: codeSig, reg, html});
 }
 /* ---- bytecode inspector: what can this contract DO? ---- */
 const RISK_NAMES = {
