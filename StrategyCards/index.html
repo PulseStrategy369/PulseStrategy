@@ -767,13 +767,32 @@ Backed by staked PLS & HEX.</div>
     return master;
   }
 
+  var queued=null;
   function ac(){
     if(mode==="off") return null;
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC) return null;
     if(!ctx){ try{ ctx=new AC(); }catch(e){ return null; } }
-    if(ctx.state==="suspended"){ try{ ctx.resume(); }catch(e2){} }
+    if(ctx.state==="suspended"){
+      try{ var p=ctx.resume(); if(p&&p.then) p.then(flush); }catch(e2){}
+    }
     return ctx;
+  }
+  function flush(){
+    if(mode==="off" || !queued || !ctx || ctx.state!=="running") return;
+    var fn=queued;
+    queued=null;
+    try{ fn(); }catch(e){}
+  }
+  function hear(fn, rank){
+    if(mode==="off") return false;
+    if(ctx && ctx.state==="running") return true;
+    rank=rank||1;
+    if(!queued || rank>=(queued.rank||0)){ fn.rank=rank; queued=fn; }
+    if(ctx && ctx.state==="suspended"){
+      try{ var p=ctx.resume(); if(p&&p.then) p.then(flush); }catch(e){}
+    }
+    return false;
   }
   function save(next){
     mode=next;
@@ -931,6 +950,7 @@ Backed by staked PLS & HEX.</div>
     buzz(tier>=6?[18,30,16,30,28]:tier>=4?[14,26,16]:[10]);
   }
   function success(){
+    if(!hear(success, 2)) return;
     var c=ac(); if(!c) return;
     var t=c.currentTime;
     [659,880,1175].forEach(function(f,i){ tone(f, t+i*0.09, 0.22, "sine", 0.06, 0.008); });
@@ -940,12 +960,14 @@ Backed by staked PLS & HEX.</div>
     buzz([12, 36, 18]);
   }
   function fail(){
+    if(!hear(fail, 2)) return;
     var c=ac(); if(!c) return;
     var t=c.currentTime;
     [466,392,311].forEach(function(f,i){ tone(f, t+i*0.11, 0.24, "sine", 0.055, 0.008); });
     buzz([18, 40, 14]);
   }
   function pulse(){
+    if(!hear(pulse, 1)) return;
     var c=ac(); if(!c) return;
     var t=c.currentTime;
     tone(196, t, 0.12, "sine", 0.24, 0.004);
@@ -1072,7 +1094,26 @@ Backed by staked PLS & HEX.</div>
   document.addEventListener("pointerdown", function(){
     if(mode==="off") return;
     ac();
-  }, {passive:true});
+    if(ctx && ctx.resume){
+      var p=null;
+      try{ p=ctx.resume(); }catch(e){}
+      if(p&&p.then) p.then(flush); else flush();
+    }
+  }, true);
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden || mode==="off" || !ctx) return;
+    try{
+      var p=ctx.resume();
+      if(p&&p.then) p.then(flush); else flush();
+    }catch(e){}
+  });
+  document.addEventListener("pageshow", function(){
+    if(mode==="off" || !ctx) return;
+    try{
+      var p=ctx.resume();
+      if(p&&p.then) p.then(flush); else flush();
+    }catch(e){}
+  });
 
   window.PSSound={
     mode:function(){ return mode; },
