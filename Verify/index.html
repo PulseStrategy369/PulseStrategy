@@ -162,6 +162,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .kv .v .usd{color:var(--faint);font-size:11px;margin-left:6px}
 .loading{padding:40px;text-align:center;color:var(--faint)}
 .spin{display:inline-block;width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--pulse);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
+.spin.sm{width:12px;height:12px;border-width:2px;margin:0;flex:none}
+.loadnote{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;color:var(--faint);font-weight:400}
+.loadnote.off{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .errbox{margin-top:12px;padding:14px;border:1px solid rgba(255,107,90,.45);background:rgba(255,107,90,.08);border-radius:10px;color:var(--red);font-size:13px;word-break:break-word}
 .okbox{margin-top:12px;padding:14px;border:1px solid rgba(127,179,232,.45);background:rgba(127,179,232,.07);border-radius:10px;color:var(--teal);font-size:13px}
@@ -805,10 +808,10 @@ Verify everything.</small>
 
 <section class="bridgebox" id="bridgeBox" aria-label="PulseBridge">
   <div class="bridgehead">
-    <div class="kicker">PulseBridge</div>
+    <div class="kicker">PulseBridge <span class="loadnote" id="bridgeLoad"><span class="spin sm"></span>Loading</span></div>
     <a class="bridgego" href="https://bridge.pulsechain.com/" target="_blank" rel="noopener">Go to bridge</a>
   </div>
-  <div id="bridgeBody" class="bridgerow"><span>Reading…</span></div>
+  <div id="bridgeBody" class="bridgerow"><div class="loading" style="padding:10px 0;width:100%"><span class="spin"></span><br>Reading the bridge…</div></div>
   <div id="bridgeVals" class="bridgerow"></div>
 </section>
 
@@ -840,7 +843,7 @@ Verify everything.</small>
   </section>
 
   <section class="panel" id="whalePanel">
-    <h2><span class="live"></span> Bridged Whales (24h)</h2>
+    <h2><span class="live"></span> Bridged Whales (24h) <span class="loadnote" id="whaleLoad"><span class="spin sm"></span>Loading</span></h2>
     <div style="padding:0 16px 14px">
     <div class="whale-list" id="whales"><div class="loading" style="padding:16px"><span class="spin"></span><br>Reading bridge moves…</div></div>
     </div>
@@ -6862,7 +6865,15 @@ async function computeBridgeDay(){
   return {flow:{inUsd, outUsd, lastTs, unpriced: unpriced.size, wait: await bridgeMeasureLine(decoded)}, moves};
 }
 let _ethHead = 0, _ethHeadAt = 0;
-const ETH_LOG_RPCS = ['https://mainnet.gateway.tenderly.co'];
+const ETH_LOG_RPCS = [
+  'https://ethereum-rpc.publicnode.com',
+  'https://rpc.flashbots.net',
+  'https://mainnet.gateway.tenderly.co'
+];
+/* A public Ethereum endpoint will answer a short log window and refuse a long one.
+   9,000 blocks is about 30 hours, enough for the line. 1,400 is under the strictest cap. */
+const ETH_LOG_WINDOW = 9000;
+const ETH_LOG_CHUNK = 1400;
 async function ethLogRpc(method, params){
   for(const url of ETH_LOG_RPCS){
     try{
@@ -6896,18 +6907,47 @@ async function ethBridgeHead(){
   }catch(e){}
   return _ethHead || 0;
 }
+async function ethGetLogs(url, topic0, from, to){
+  try{
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({jsonrpc:'2.0', id:1, method:'eth_getLogs', params:[{
+        address: ETH_BRIDGE,
+        topics: [topic0],
+        fromBlock: '0x'+Number(from).toString(16),
+        toBlock: to==null ? 'latest' : '0x'+Number(to).toString(16)
+      }]}),
+      signal: AbortSignal.timeout(12000)
+    });
+    if(!res.ok) return null;
+    const j = await res.json();
+    if(!j || j.error || !Array.isArray(j.result)) return null;
+    return j.result;
+  }catch(e){ return null; }
+}
 async function ethTopicLogs(topic0){
   const head = await ethBridgeHead();
   if(!(head>0)) return null;
-  const from = Math.max(1, head-15000);
-  const logs = await ethLogRpc('eth_getLogs', [{
-    address: ETH_BRIDGE,
-    topics: [topic0],
-    fromBlock: '0x'+from.toString(16),
-    toBlock: 'latest'
-  }]);
-  if(!Array.isArray(logs)) return null;
-  return logs;
+  const from = Math.max(1, head-ETH_LOG_WINDOW);
+  for(const url of ETH_LOG_RPCS){
+    const logs = await ethGetLogs(url, topic0, from, null);
+    if(Array.isArray(logs)) return logs;
+  }
+  const all = [];
+  let any = false;
+  for(let start=from; start<=head; start+=ETH_LOG_CHUNK){
+    const end = Math.min(head, start+ETH_LOG_CHUNK-1);
+    let got = null;
+    for(const url of ETH_LOG_RPCS){
+      got = await ethGetLogs(url, topic0, start, end);
+      if(Array.isArray(got)) break;
+    }
+    if(!Array.isArray(got)) return any ? all : null;
+    any = true;
+    for(let i=0;i<got.length;i++) all.push(got[i]);
+  }
+  return all;
 }
 function bridgeDur(sec){
   sec = Number(sec);
@@ -7472,6 +7512,11 @@ function whalePaint(view, staleMin){
   requestAnimationFrame(fitBlocksToWhales);
 }
 let _bridgeBusy = false, _valBusy = false;
+function markBridgeLoad(on){
+  const a = $('bridgeLoad'), b = $('whaleLoad');
+  if(a) a.classList.toggle('off', !on);
+  if(b) b.classList.toggle('off', !on);
+}
 async function loadBridge(){
   const box = $('bridgeBox'), body = $('bridgeBody');
   if(!box || !body) return;
@@ -7487,6 +7532,7 @@ async function loadBridge(){
   if(wcache) whalePaint(wcache, null);
   if(_bridgeBusy) return;
   _bridgeBusy = true;
+  markBridgeLoad(true);
   try{
     const day = await ensureBridgeDay();
     let tvl = cache && Number(cache.tvl)>0 ? Number(cache.tvl) : null;
@@ -7514,7 +7560,7 @@ async function loadBridge(){
     }else if($('whales')){
       $('whales').innerHTML = '<div class="hint">Bridge whales could not be read just now.</div>';
     }
-  }finally{ _bridgeBusy = false; }
+  }finally{ _bridgeBusy = false; markBridgeLoad(false); }
 }
 async function ethBridgeTvl(){
   if(_bridgeTvl>0 && Date.now()-_bridgeTvlAt<10*60*1000) return _bridgeTvl;
