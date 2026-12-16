@@ -416,9 +416,7 @@ select.tok.tokhid{position:absolute!important;opacity:0!important;width:1px!impo
     9inch v3 router: <span class="mono"><a href="https://pulsestrategy369.com/address/0xbC3D9Cb730DF31889256B920d458a75B3D880d7B" target="_blank" rel="noopener">0xbC3D9Cb730DF31889256B920d458a75B3D880d7B</a></span><br>
     PHUX vault: <span class="mono"><a href="https://pulsestrategy369.com/address/0x7F51AC3df6A034273FB09BB29e383FCF655e473c" target="_blank" rel="noopener">0x7F51AC3df6A034273FB09BB29e383FCF655e473c</a></span><br>
     Liberty v3 factory: <span class="mono"><a href="https://pulsestrategy369.com/address/0x796fcbDC956b85797efe21145Aa97599b7fB36A6" target="_blank" rel="noopener">0x796fcbDC956b85797efe21145Aa97599b7fB36A6</a></span><br>
-    SwitchX factory: <span class="mono"><a href="https://pulsestrategy369.com/address/0xeF72cbCcF4A807DfA1fbecd61DdB488fF8a05fa3" target="_blank" rel="noopener">0xeF72cbCcF4A807DfA1fbecd61DdB488fF8a05fa3</a></span><br>
-    pDex v3 factory: <span class="mono"><a href="https://pulsestrategy369.com/address/0x271Fd3BDBD6e56c16c8b32b9a72D635191c9ECcf" target="_blank" rel="noopener">0x271Fd3BDBD6e56c16c8b32b9a72D635191c9ECcf</a></span><br>
-    Uniswap v3 factory (PulseChain copy): <span class="mono"><a href="https://pulsestrategy369.com/address/0x1F98431c8aD98523631AE4a59f267346ea31F984" target="_blank" rel="noopener">0x1F98431c8aD98523631AE4a59f267346ea31F984</a></span><span id="routerWrap"></span>
+    pDex v3 factory: <span class="mono"><a href="https://pulsestrategy369.com/address/0x271Fd3BDBD6e56c16c8b32b9a72D635191c9ECcf" target="_blank" rel="noopener">0x271Fd3BDBD6e56c16c8b32b9a72D635191c9ECcf</a></span><span id="routerWrap"></span>
   </div>
   <div style="margin-top:16px" id="verifyBlock">
     <a href="#" id="dlLink" class="dl-cta">⬇ Download this app</a>
@@ -1978,7 +1976,7 @@ function PSEngine(cfg){
         if(bal[x] && bal[y]) pools.push({kind: "phux", pool: pp[0].slice(0, 42), poolId: pp[0], venue: 41, t0: x, t1: y, r0: bal[x], r1: bal[y]});
       }
     });
-    return pools;
+    return pools.filter(function(p){ return p.venue !== 4 && p.venue !== 19 && p.venue !== 20; });
   }
   async function loadPools(a, b, fresh){
     var k = (a < b ? a : b) + ">" + (a < b ? b : a) + (fresh ? ":f" : "");
@@ -4408,7 +4406,7 @@ function PSEngine(cfg){
   }
   async function quoteCore(gen, from, to, amount, silent){
     var status = $("status");
-    if(!silent) status.textContent = "Searching PulseX, 9inch, 9mm, Liberty, SwitchX, PHUX…";
+    if(!silent) status.textContent = "Searching PulseX, 9inch, 9mm, Liberty, PHUX…";
     var gp = 0n;
     try{ gp = await gasPrice(); }catch(e){ gp = 0n; }
     var hops = hopList(from, to);
