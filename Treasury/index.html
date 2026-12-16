@@ -4361,7 +4361,7 @@ function PSEngine(cfg){
         if(bal[x] && bal[y]) pools.push({kind: "phux", pool: pp[0].slice(0, 42), poolId: pp[0], venue: 41, t0: x, t1: y, r0: bal[x], r1: bal[y]});
       }
     });
-    return pools;
+    return pools.filter(function(p){ return p.venue !== 4 && p.venue !== 19 && p.venue !== 20; });
   }
   async function loadPools(a, b, fresh){
     var k = (a < b ? a : b) + ">" + (a < b ? b : a) + (fresh ? ":f" : "");
