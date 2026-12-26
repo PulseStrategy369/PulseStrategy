@@ -7,7 +7,7 @@
 <script>
 (function(){var W=1100,m=document.querySelector('meta[name=viewport]');if(!m)return;var w=Math.min(screen.width||W,window.innerWidth||W);if(w<W)m.setAttribute('content','width='+W+', initial-scale='+(w/W).toFixed(4)+', minimum-scale=0.2, maximum-scale=5, user-scalable=yes');})();
 </script>
-<title>StrategyCards · PulseStrategy</title>
+<title>StrategyCards · Collectable PulseChain Trading Cards</title>
 <meta name="description" content="Collectable PulseChain Trading Cards backed by staked PLS and HEX.">
 <meta name="theme-color" content="#16161f">
 <link rel="icon" id="favicon" type="image/webp" href="">
@@ -622,7 +622,7 @@ Backed by staked PLS & HEX.</div>
 <div class="status" id="status"></div>
 <section class="card" id="ownerBox" hidden>
   <h2>Deployer set up</h2>
-  <p class="note" id="coldNote">This wallet deployed the set. It can set prices, the image base, and whether the sale is open. It cannot take the pool back. Prices are PLS. Change them only while the sale is closed. Renounce locks them.</p>
+  <p class="note" id="coldNote">This wallet deployed the set. It could set prices, the image base, and whether the sale is open, and could not take the pool back. Both live sets are permanently renounced as of Dec 2, 2026 (OG block 28,210,580; CD block 28,210,586; owner = 0x0000...0000), so setPrices, setImageBase, and setOpen are permanently locked.</p>
   <label>Vault NFTs contract</label>
   <input id="addrIn" spellcheck="false" autocomplete="off" placeholder="0x… paste after Remix deploy">
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="saveAddr" type="button">Use this contract</button></div>
@@ -679,7 +679,7 @@ Backed by staked PLS & HEX.</div>
     <div class="hashline">SHA-256 of this file:<br><span id="fileHash">computing…</span></div>
     <div style="opacity:.85">Cross-check the hash against the one published on our <a href="https://x.com/pulsestrategy" target="_blank" rel="noopener">X</a> / GitHub before trusting a downloaded copy.</div>
   </div>
-  <div style="margin:14px 0;opacity:.85">The vaults page, the launcher, and PulseVerify are separate downloads. Grab this page here, then download each of those from its own page.</div>
+  <div style="margin:14px 0;opacity:.85">Treasury, TreasuryLauncher, and Verify are separate downloads. Grab this page here, then download each of those from its own page.</div>
   <div>The contracts live on PulseChain and work without this page. This page reads the chain directly from your browser. No server, no database, no tracking.</div>
   <div style="margin-top:10px"><a href="https://x.com/pulsestrategy" target="_blank" rel="noopener">@pulsestrategy</a> · the floor only rises</div>
 <button type="button" class="ps-disc" id="psDiscOpen">Disclosure</button>
@@ -1301,7 +1301,6 @@ var ABI = [
   "event FirstEdition(uint8 indexed sceneId, uint256 indexed tokenId)",
   "event Redeemed(address indexed to, uint256 indexed id, uint256 amount, uint8 tier, uint8 scene, uint16 num, bool firstEd)",
   "event YieldBought(uint256 pls, uint256 plsstr)",
-  "function cardWeight(uint256) view returns (uint256)",
   "function booked() view returns (uint256)",
   "function held() view returns (uint256)",
   "function banked() view returns (uint256)",
@@ -1431,13 +1430,13 @@ function applySetChrome(){
   if(cdBtn){ cdBtn.classList.toggle("on", isCD()); cdBtn.setAttribute("aria-selected", isCD()?"true":"false"); }
   if($("setLine")) $("setLine").textContent=isCD()?"CD Set":"OG Set";
   if($("lede")) $("lede").textContent=isCD()
-    ?"Buy a pack with PLS. The contract takes PLS and it is used to buy or mint HEXstr across all active HEXstr vaults, 3000 through 8000, and then it is put into a pool that drips to each card, backing it. A heavier tier takes a larger share of each rung, so a rarer card is worth more. A 1st Edition adds 10%. 90 days before an HTT's end-stake claim day, a finished rung can be claimed with no fee and without burning the card. Burn a card at any time and it pays all HEXstr backing the card minus a 2% fee left for remaining cards. There is no royalty on secondary sales. The sale is open for 3 years and 69 days from the first open, then it stays closed. Every card is a random next-block pull."
+    ?"Buy a pack with PLS. The contract takes PLS and it is used to buy or mint HEXstr across all active HEXstr vaults, 3000 through 8000, and then it is put into a pool that drips to each card, backing it. A heavier tier takes a larger share of each rung, so a rarer card is worth more. A 1st Edition adds 10%. 91 days before an HTT's end-stake HEX day starts (00:00 UTC), a finished rung can be claimed with no fee and without burning the card. Burn a card at any time and it pays all HEXstr backing the card: finished rungs pay 100% (0% fee), and still-dripping rungs pay minus a 2% fee left for remaining cards. The last card on a rung pays no fee. There is no royalty on secondary sales. The sale is open for 3 years and 69 days from the first open, then it stays closed. Every card is a random next-block pull."
     :"Buy a pack with PLS. The contract takes PLS and it is used to mint or buy PLSstr that is put into a pool that drips to each card, backing it. A heavier card tier takes a larger share of the pool, so a rarer card is worth more. A 1st Edition adds 10%. Burn a card anytime. It pays all PLSstr backing the card minus a 2% fee left for cards that remain. The last card to burn pays no fee. There is no royalty on secondary sales. The sale is open for 3 years and 69 days from the first open, then it stays closed. Every card is a random next-block pull.";
   if($("mintBlurb")) $("mintBlurb").textContent="Buy a pack of 1, 3, 7, or 12. You pay PLS.";
   if($("aboutTitle")) $("aboutTitle").textContent=isCD()?"About Vault NFTs, CD Set":"About Vault NFTs, OG Set";
   if($("aboutCopy")) $("aboutCopy").innerHTML=isCD()
     ?'<p class="note">CD Set is the HEXstr certificate, not the Richard Heart scene set. Art files are cd-00.jpg through cd-63.jpg. Leave minting closed until those pictures are in the image base. A single and the 3, 7, and 12-card packs use the same next-block commit-reveal. Reveal within about 43 minutes (256 blocks) or the pack becomes all Commons. 1st Edition is the first reveal of that scene, plus 10% weight.</p><p class="note">Pay with PLS. The price is exact. There is no PLSstr, Vouch, or PulseX-PLSstr path. Slippage is the cap on each HEXstr buy or mint, default 1%, max 5%. Weights are 4000 / 1200 / 400 / 120 / 40 / 16 / 12 / 10. Claim does not burn the card. Burn does. Anyone can sweep leftover PLS into the open rungs, and donated HEXstr into that rung\'s drip. Adding to the pool sends HEXstr you already hold into one rung.</p>'
-    :'<p class="note">OG Set follows the iconic journey of Richard Heart, HEX, PulseChain, and the community. PulseVerify shows the PulseStrategy logo until you pin a card you still own. A single mint and the 3, 7, and 12-card packs use the same next-block commit-reveal. After you buy, wait for the next block, then confirm Reveal (a second transaction) within about 43 minutes (256 blocks) or the pack becomes all Commons. 1st Edition goes to the first reveal of that scene. Anyone can mint. Minting is open for 3 years and 69 days (1164 days) from the first open.</p><p class="note">Pay with PLS. The contract stakes or buys PLSstr, whichever returns more, and that PLSstr enters the pool. Yield drips over 30 days by weight: 4000 / 1200 / 400 / 120 / 40 / 16 / 12 / 10. A 1st Edition is +10%. Burn pays the released share minus 2%, which drips back to the cards that stay. The last card pays no fee. There is no claim without a burn. Anyone can sweep stray PLS, WPLS, or PLSstr into the pool.</p>';
+    :'<p class="note">OG Set follows the iconic journey of Richard Heart, HEX, PulseChain, and the community. Verify shows the PulseStrategy logo until you pin a card you still own. A single mint and the 3, 7, and 12-card packs use the same next-block commit-reveal. After you buy, wait for the next block, then confirm Reveal (a second transaction) within about 43 minutes (256 blocks) or the pack becomes all Commons. 1st Edition goes to the first reveal of that scene. Anyone can mint. Minting is open for 3 years and 69 days (1164 days) from the first open.</p><p class="note">Pay with PLS. The contract stakes or buys PLSstr, whichever returns more, and that PLSstr enters the pool. Yield drips over 30 days by weight: 4000 / 1200 / 400 / 120 / 40 / 16 / 12 / 10. A 1st Edition is +10%. Burn pays the released share minus 2%, which drips back to the cards that stay. The last card pays no fee. There is no claim without a burn. Anyone can sweep stray PLS, WPLS, or PLSstr into the pool.</p>';
   if($("priceUnitNote")) $("priceUnitNote").textContent="1-card pack, PLS";
   if($("lab3")) $("lab3").textContent="3-card pack, PLS";
   if($("lab7")) $("lab7").textContent="7-card pack, PLS";
@@ -1448,7 +1447,7 @@ function applySetChrome(){
   if($("fundRung")){
     $("fundRung").hidden=!isCD();
     if(!$("fundRung").options.length){
-      $("fundRung").innerHTML=CD_RUNG_NAMES.map(function(name,i){ return '<option value="'+i+'">'+name+'</option>'; }).join("");
+      $("fundRung").innerHTML=CD_RUNG_NAMES.map(function(name,i){ return '<option value="'+i+'">'+esc(name)+'</option>'; }).join("");
     }
   }
   if($("claimBtn")) $("claimBtn").hidden=true;
@@ -1471,8 +1470,8 @@ function applySetChrome(){
     ?"The latest claims and burns from this wallet. Older pages load when you ask."
     :"The latest pulls and burns from this wallet. Older pages load when you ask.";
   if($("deployNote")) $("deployNote").textContent=isCD()
-    ?"Paste the CD contract. Prices are PLS. Set the image base to "+CD_BASE+" (trailing slash). Prices lock when the sale opens. The image base can still be changed until you renounce. Do not renounce until prices and the image base are final, and renounce while the sale is open. The first Open starts the 1164-day window."
-    :"Paste both addresses here. setPrices and setImageBase stay changeable until renounce, so set the final ones, then open minting, test-mint, then renounce while minting is open. The OG image base is "+OG_BASE+" (trailing slash). The first Open starts the 1164-day mint window and cannot be undone.";
+    ?"CD Set ownership is permanently renounced as of Dec 2, 2026 (block 28,210,586; owner = 0x0000...0000), so setPrices, setImageBase, and setOpen are permanently locked. Image base is "+CD_BASE+" (trailing slash)."
+    :"OG Set ownership is permanently renounced as of Dec 2, 2026 (block 28,210,580; owner = 0x0000...0000), so setPrices, setImageBase, and setOpen are permanently locked. Image base is "+OG_BASE+" (trailing slash).";
   var base=$("inBase");
   if(base){
     var cur=base.value.trim();
@@ -1877,16 +1876,23 @@ function setStatus(t,k){
     if(el && el.textContent===shown){ el.textContent=""; el.className="status"; }
   }, k==="err"?9000:6000);
 }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function errText(e){
   var m=(e&&(e.shortMessage||e.reason||e.message))||"Failed";
   if(/Closed/.test(m)) return "The sale is closed.";
   if(/Locked/.test(m)) return "Stop minting before you change prices.";
   if(/BadPayment/.test(m)) return "The wallet did not send enough PLS, or a price is still zero.";
-  if(/AlreadyMinted/.test(m)) return "This wallet already minted its one card.";
-  if(/NotListed/.test(m)) return "This wallet is not on the PulseVerify snapshot list, so it cannot mint its Verify card. Packs are open to everyone.";
-  if(/SoldOut/.test(m)) return "This set is sold out.";
+  if(/BadPack/.test(m)) return "That pack size is not valid.";
   if(/Quota/.test(m)) return "PLSstr mint quota cannot cover this. Use PulseX.";
-  if(/NotCardOwner/.test(m)) return "Only the wallet that holds the card can burn it.";
+  if(/NotCardOwner/.test(m)) return "Only the wallet that holds the card can burn it (and duplicate IDs are not allowed).";
+  if(/NotTokenOwner/.test(m)) return "Only the wallet that holds this card can pin it.";
+  if(/NotOwner/.test(m)) return "Only the contract owner can run that action.";
+  if(/NotEOA/.test(m)) return "Minting is restricted to regular wallets.";
+  if(/TooEarly/.test(m)) return "Wait for the next block before revealing this pack.";
+  if(/NoYield/.test(m)) return "No claimable yield is ready yet.";
+  if(/NoVpls/.test(m)) return "No vPLS is available right now.";
+  if(/TransferFailed/.test(m)) return "The token or PLS transfer failed.";
+  if(/Reentered/.test(m)) return "Please wait for the previous call to finish.";
   if(/user rejected|denied/i.test(m)) return "Cancelled.";
   return m.length>280?m.slice(0,280):m;
 }
@@ -2010,8 +2016,8 @@ function artTag(path, scene, alt, first, tier){
   var alts=urls.slice(1).join("|");
   src=src.replace(/["'<>\s]/g,"");
   alts=alts.replace(/["'<>\s]/g,"");
-  var safeAlt=String(alt||"").replace(/"/g,"");
-  var img='<img alt="'+safeAlt+'" data-orig="'+src+'" data-alts="'+alts+'" src="'+src+'" decoding="async" onerror="psArtFail(this)">';
+  var safeAlt=esc(alt||"");
+  var img='<img alt="'+safeAlt+'" data-orig="'+esc(src)+'" data-alts="'+esc(alts)+'" src="'+esc(src)+'" decoding="async" onerror="psArtFail(this)">';
   if(first) img += '<span class="ed-stamp" title="1st Edition">1st<br>Edition</span>';
   if(tier!=null && tier!=="" && RARE[tier]!=null) img += wtPlate(tier, first);
   return img;
@@ -2279,7 +2285,7 @@ function quotaCoverLine(q, n){
   return "Mint quota can't cover "+(n===1?"a single":String(n))+". PulseX is the path.";
 }
 function pathLine(q, need, n){
-  if(need>0n && holdStr>=need) return "You already hold the PLSstr. That is the best path — no second fee, no slippage.";
+  if(need>0n && holdStr>=need) return "Using PLSstr you already hold — no extra swap fee or slippage.";
   var m=q&&q.mintOk?q.plsMint:0n, d=q&&q.plsDex?q.plsDex:0n;
   var noun=n===1?"this card":"this pack";
   if(!(q&&q.mintOk) && d>0n) return "Mint quota can't cover "+(n===1?"a single":String(n))+". PulseX is the path.";
@@ -2981,7 +2987,7 @@ function paintPfp(img, tier, first, id){
       if(!blob){ setStatus("Could not save the profile picture.","err"); return; }
       var a=document.createElement("a");
       a.href=URL.createObjectURL(blob);
-      a.download="vaultnft-"+(id||"card")+"-pfp.png";
+      a.download="strategycards-"+(id||"card")+"-pfp.png";
       document.body.appendChild(a); a.click(); a.remove();
       setStatus("Saved a square picture. On X, open your profile, Edit profile, and set that file as the profile photo.","ok");
     }, "image/png");
@@ -3004,7 +3010,7 @@ async function downloadImg(img, id){
     var ext=(blob.type||"").indexOf("png")>=0?"png":"jpg";
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
-    a.download="vaultnft-"+(id||"card")+"."+ext;
+    a.download="strategycards-"+(id||"card")+"."+ext;
     document.body.appendChild(a); a.click(); a.remove();
     setStatus("Saved the card image.","ok");
   }catch(e){
@@ -3941,7 +3947,7 @@ function paintHoldView(st, cards, burned, feed, whoLabel){
   window._holdStream={until:st.until||0, drip:st.drip||0};
   tickHoldWindow();
   if($("holdPoolEffect")){
-    $("holdPoolEffect").textContent="A burn pays that card's share and removes its weight. 2% of a burn before the drip finishes goes back to the cards that stay. The last card pays no fee. So far "+Number(st.burned||0).toLocaleString("en-US")+" cards have been burned, and "+(typeof st.paidOut==="number"?num(st.paidOut):num(Number(ethers.formatEther(st.paidOut||0n))))+" PLSstr has been paid out.";
+    $("holdPoolEffect").textContent="A burn pays that card's share and removes its weight. 2% of every burn (except the last card) goes back to the cards that stay, even after the 30-day drip finishes. The last card pays no fee. So far "+Number(st.burned||0).toLocaleString("en-US")+" cards have been burned, and "+(typeof st.paidOut==="number"?num(st.paidOut):num(Number(ethers.formatEther(st.paidOut||0n))))+" PLSstr has been paid out.";
   }
   var wAll=st.userW!=null?Number(st.userW):0;
   cards.forEach(function(c){ if(st.userW==null) wAll+=(c.w||0); });
@@ -4276,7 +4282,7 @@ async function loadHoldCD(){
     if($("holdClaimsPaid")) $("holdClaimsPaid").textContent="0 HEX";
     if($("holdWindow")) $("holdWindow").textContent="0 future HEX";
     if($("holdWindowLeft")) $("holdWindowLeft").textContent="—";
-    if($("holdPoolEffect")) $("holdPoolEffect").textContent="Each rung is its own HEXstr pool, HEXstr-3000 through HEXstr-8000. A heavier tier is a larger share of that rung. Claim day is 90 days before that vault's end stake.";
+    if($("holdPoolEffect")) $("holdPoolEffect").textContent="Each rung is its own HEXstr pool, HEXstr-3000 through HEXstr-8000. A heavier tier is a larger share of that rung. Claim day is 91 days before that vault's end-stake HEX day starts (00:00 UTC).";
     setAssetBoard();
     await paintCdMoney(blankCdRungs(), {burns:[0,0,0,0,0,0], claims:[0,0,0,0,0,0], done:true, progressed:false});
     if($("gripName")) paintGripWho();
@@ -4588,7 +4594,7 @@ async function paintHold(){
   if(isDemo() && !isCD()){ await demoHold(); return; }
   try{ await loadHoldLive(); }
   catch(e){
-    if($("holdCards")) $("holdCards").innerHTML='<p class="note">Could not read the pool: '+errText(e)+'</p>';
+    if($("holdCards")) $("holdCards").innerHTML='<p class="note">Could not read the pool: '+esc(errText(e))+'</p>';
   }
 }
 
@@ -4975,7 +4981,7 @@ async function paintMine(){
     html+='<div class="own"><div>'+artBox(row.path, scene, activeScenes()[scene]||"", first, rare)+'</div><div><b class="r'+rare+'">'+RARE[rare]+' #'+info.num+(first?' · 1st Edition':'')+'</b><div class="meta">Pull '+r.id.toString()+' · '+(activeScenes()[scene]||"")+'</div>'
       +yieldLine
       +'<div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-view="'+(mineRows.length-1)+'">View card</button>'
-      +'<button class="btn ghost pin" type="button" data-pin="'+r.id.toString()+'">Pin to PulseVerify</button>'
+      +'<button class="btn ghost pin" type="button" data-pin="'+r.id.toString()+'">Pin to Verify</button>'
       +claims
       +'<label class="pick"><input type="checkbox" data-burn="'+r.id.toString()+'" data-pay="'+(isCD()?"0":pend.toString())+'"> Burn and redeem</label>'
       +(listed?'<div class="meta">One address can still take this card. Burn it, or let the sale land. Only one of those can succeed.</div>':'')
@@ -5386,8 +5392,8 @@ function openView(row){
   else if(isCD()) money+='<div class="note">'+(rungLines(row.parts)||"Nothing dripped yet")+'</div>';
   else money+='<div class="note">Burn value now '+num(m.released)+' PLSstr</div>';
   var linkSet=setId==="cd"?"cd":"og", linkId=String(row.id).replace(/\D/g,"");
-  var cardUrl="https://pulsestrategy369.com/strategycards/?set="+linkSet+"&amp;card="+linkId;
-  $("viewCopy").innerHTML='<b class="r'+row.tier+'">'+RARE[row.tier]+' #'+row.num+(row.firstEd?' · 1st Edition':'')+'</b><div class="note">Pull '+row.id.toString()+' · '+(activeScenes()[row.scene]||"")+'</div>'+money+'<div class="note" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">Link: <a href="'+cardUrl+'" target="_blank" rel="noopener" style="word-break:break-all">pulsestrategy369.com/strategycards/?set='+linkSet+'&amp;card='+linkId+'</a><button type="button" class="btn ghost" data-copy-url="'+cardUrl+'" style="min-height:44px;min-width:72px;padding:8px 14px;font-size:13px">Copy</button></div>';
+  var cardUrl="https://pulsestrategy369.com/strategycards/?set="+linkSet+"&card="+linkId;
+  $("viewCopy").innerHTML='<b class="r'+esc(row.tier)+'">'+esc(RARE[row.tier])+' #'+esc(row.num)+(row.firstEd?' · 1st Edition':'')+'</b><div class="note">Pull '+esc(row.id.toString())+' · '+esc(activeScenes()[row.scene]||"")+'</div>'+money+'<div class="note" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">Link: <a href="'+esc(cardUrl)+'" target="_blank" rel="noopener" style="word-break:break-all">pulsestrategy369.com/strategycards/?set='+esc(linkSet)+'&amp;card='+esc(linkId)+'</a><button type="button" class="btn ghost" data-copy-url="'+esc(cardUrl)+'" style="min-height:44px;min-width:72px;padding:8px 14px;font-size:13px">Copy</button></div>';
   $("viewClip").style.display=row.tier>=5?"":"none";
   $("viewer").classList.add("on");
   reviveArt($("viewer"));
@@ -5672,11 +5678,15 @@ async function syncAfterTx(before){
 }
 async function send(fn){
   if(!wallet){ openSheet(); return null; }
-  var known=wallet.provider && wallet.provider._network;
-  if(known && known.chainId!=null && Number(known.chainId)!==369){
-    setStatus("Switch the wallet to PulseChain. Nothing was sent.","err");
-    return null;
-  }
+  try{
+    if(wallet.provider && wallet.provider.getNetwork){
+      var net=await wallet.provider.getNetwork();
+      if(net && net.chainId!=null && Number(net.chainId)!==369){
+        setStatus("Switch the wallet to PulseChain. Nothing was sent.","err");
+        return null;
+      }
+    }
+  }catch(eNet){}
   setStatus("Confirm in your wallet, then come back.");
   var before=window._statSnap||null;
   var priming=before?null:paintChainStats();
@@ -5773,7 +5783,10 @@ async function openPack(cid, buyBlock){
   await waitMs(500);
   pack.classList.add("shake");
   var target=Number(buyBlock)+2;
-  for(var t=0;t<120;t++){ var b=await read.getBlockNumber(); if(b>=target) break; await new Promise(function(r){ setTimeout(r, 2500); }); }
+  for(var t=0;t<120;t++){
+    try{ var b=await read.getBlockNumber(); if(b>=target) break; }catch(eBlk){}
+    await new Promise(function(r){ setTimeout(r, 2500); });
+  }
   var c=await commitRead(cid);
   if(!c.done){
     setStatus("Confirm Reveal in the wallet…");
@@ -5871,7 +5884,7 @@ function clearCustomOption(){
 }
 function buildRpcSel(){
   var sel=$("rpcSel"); if(!sel) return;
-  sel.innerHTML=PUBLIC_RPCS.map(function(u){ return '<option value="'+u+'">'+(u==="https://rpc.pulsechain.com"?"Default":rpcHost(u))+'</option>'; }).join("")+'<option value="__custom">\u2699 Custom RPC\u2026</option>';
+  sel.innerHTML=PUBLIC_RPCS.map(function(u){ return '<option value="'+esc(u)+'">'+(u==="https://rpc.pulsechain.com"?"Default":esc(rpcHost(u)))+'</option>'; }).join("")+'<option value="__custom">\u2699 Custom RPC\u2026</option>';
   if(rpcIsCustom()) setCustomOption(RPCS[0]);
   else sel.value=RPCS[0];
   paintRpcSel();
@@ -5972,7 +5985,7 @@ window.addEventListener("ps-name", function(){ if(account){ paintConnect(); pain
   var vb=$("verifyBlock");
   var local=location.protocol==="file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if(local){
-    if(vb) vb.innerHTML='<span style="color:var(--mint)">You are running a local copy. No server is involved.</span>';
+    if(vb) vb.innerHTML='<span style="color:var(--mint)">✓ You are running a local copy — no server trust required.</span>';
     return;
   }
   fetch(location.href, {cache:"no-store"}).then(function(res){ return res.arrayBuffer(); }).then(function(buf){
@@ -5982,10 +5995,11 @@ window.addEventListener("ps-name", function(){ if(account){ paintConnect(); pain
       if($("dlLink")) $("dlLink").onclick=function(ev){
         ev.preventDefault();
         var a=document.createElement("a");
-        a.href=URL.createObjectURL(new Blob([buf], {type:"text/html"}));
-        a.download="vaultnfts.html";
+        var url=URL.createObjectURL(new Blob([buf], {type:"text/html"}));
+        a.href=url;
+        a.download="strategycards.html";
         a.click();
-        URL.revokeObjectURL(a.href);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
       };
     });
   }).catch(function(){ if($("fileHash")) $("fileHash").textContent="unavailable (fetch blocked)"; });
@@ -6141,13 +6155,17 @@ document.body.addEventListener("change", function(ev){
 });
 function burnIds(ids){
   if(!ids||!ids.length) return;
-  ids=ids.slice(0, MAX_BATCH);
+  var seen={}, uniq=[];
+  ids.forEach(function(id){ var k=String(id); if(!seen[k]){ seen[k]=1; uniq.push(id); } });
+  var total=uniq.length;
+  ids=uniq.slice(0, MAX_BATCH);
+  if(total>MAX_BATCH) setStatus("Batch capped at "+MAX_BATCH+" cards per tx ("+(total-MAX_BATCH)+" remaining).");
   if(!wallet){ openSheet(); return; }
   if(!live()){ setStatus("Paste the contract address first.","err"); return; }
   var n=ids.length;
   if(!confirm(isCD()
-    ?("Burn "+n+" card"+(n===1?"":"s")+"? Finished rungs pay in full. Rungs still dripping pay what has dripped, minus 2% that stays with holders. The card is destroyed.")
-    :("Burn "+n+" card"+(n===1?"":"s")+"? This pays the burn value now and destroys the card."))) return;
+    ?("Burn "+n+" card"+(n===1?"":"s")+(total>MAX_BATCH?" (first "+MAX_BATCH+" of "+total+")":"")+"? Finished rungs pay in full. Rungs still dripping pay what has dripped, minus 2% that stays with holders. The card is destroyed.")
+    :("Burn "+n+" card"+(n===1?"":"s")+(total>MAX_BATCH?" (first "+MAX_BATCH+" of "+total+")":"")+"? This pays the burn value now and destroys the card."))) return;
   send(function(){ return signer().redeem(ids.map(function(id){ return BigInt(id); })); }).then(function(rec){
     if(!rec) return;
     ids.forEach(function(id){ delete burnSet()[String(id)]; });
@@ -6169,7 +6187,8 @@ $("closeBtn").onclick=function(){ send(function(){ return signer().setOpen(false
 $("sweepBtn").onclick=function(){
   if(!live()){ setStatus("Paste the contract address first.","err"); return; }
   if(isCD()){
-    send(function(){ return signer().sweep(slipBps); });
+    var cdSlip=Math.max(1, Math.min(500, Number(slipBps)||100));
+    send(function(){ return signer().sweep(cdSlip); });
     return;
   }
   sweepMinOut().then(function(minOut){
@@ -6181,12 +6200,25 @@ async function sweepMinOut(){
   var w=await new ethers.Contract(WPLS_A, ERC20, read).balanceOf(addr);
   var p=(await read.getBalance(addr))+w;
   if(p===0n) return 1n; // only stray PLSstr: minOut unused
+  var bps=Math.max(1, Math.min(500, Number(slipBps)||100));
+  var mult=BigInt(10000-bps);
+  var best=0n;
   try{
-    var r=new ethers.Contract(ROUTER, ["function getAmountsOut(uint256,address[]) view returns (uint256[])"], read);
-    var a=await r.getAmountsOut(p, [WPLS_A, PLSSTR]);
-    var out=a[a.length-1]*98n/100n;
-    return out>0n?out:null;
-  }catch(e){ return null; }
+    var q=await reader().quote(p);
+    var mintOut=q && q.mintOut!=null ? BigInt(q.mintOut) : (q && q[0]!=null ? BigInt(q[0]) : 0n);
+    var dexOut=q && q.dexOut!=null ? BigInt(q.dexOut) : (q && q[1]!=null ? BigInt(q[1]) : 0n);
+    var useMint=q && (typeof q.useMint==="boolean" ? q.useMint : !!q[2]);
+    best=useMint && mintOut>0n ? mintOut : dexOut;
+  }catch(e){}
+  if(best<=0n){
+    try{
+      var r=new ethers.Contract(ROUTER, ["function getAmountsOut(uint256,address[]) view returns (uint256[])"], read);
+      var a=await r.getAmountsOut(p, [WPLS_A, PLSSTR]);
+      best=a[a.length-1];
+    }catch(e){ return null; }
+  }
+  var out=best*mult/10000n;
+  return out>0n?out:null;
 }
 $("saveBase").onclick=function(){
   var b=$("inBase").value.trim();
@@ -6231,11 +6263,15 @@ $("fundBtn").onclick=async function(){
 };
 async function claimIds(ids){
   if(!isCD() || !ids || !ids.length) return;
-  ids=ids.slice(0, MAX_BATCH);
+  var seen={}, uniq=[];
+  ids.forEach(function(id){ var k=String(id); if(!seen[k]){ seen[k]=1; uniq.push(id); } });
+  var total=uniq.length;
+  ids=uniq.slice(0, MAX_BATCH);
+  if(total>MAX_BATCH) setStatus("Batch capped at "+MAX_BATCH+" cards per tx ("+(total-MAX_BATCH)+" remaining).");
   if(!wallet){ openSheet(); return; }
   if(!live()){ setStatus("Paste the contract address first.","err"); return; }
   var n=ids.length;
-  if(!confirm("Claim every finished rung on "+n+" card"+(n===1?"":"s")+"? The cards stay. Rungs that are still dripping are left.")) return;
+  if(!confirm("Claim every finished rung on "+n+" card"+(n===1?"":"s")+(total>MAX_BATCH?" (first "+MAX_BATCH+" of "+total+")":"")+"? The cards stay. Rungs that are still dripping are left.")) return;
   var rec=await send(function(){ return signer().claim(ids.map(function(id){ return BigInt(id); })); });
   if(rec) setStatus("Claimed. The pool is updated.","ok");
 }
