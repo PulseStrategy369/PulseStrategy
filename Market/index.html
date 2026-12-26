@@ -187,7 +187,7 @@ The floor only rises.</div>
   <p class="note" id="walletNote">LP desk and vault yield below fill in from this address.</p>
 </div>
 
-<h2>Vault yield <small>Same numbers as the Vaults and Launcher pages. Pick 7D, 30D, 90D or since launch. Floor is backing growth over that window (since launch counts from 1.04, where every vault starts). PLSstr adds the vPLS staking rate. HEXstr adds the HTT discount to maturity: HTT pays 1 HEX at maturity like a zero-coupon bond, so buying under 1 HEX earns the gap if held. Only realized by holding to maturity. Simple APR, not compounded, not a promise.</small></h2>
+<h2>Vault yield <small>Same numbers as the Treasury and Launcher pages. Pick 7D, 30D, 90D or since launch. Floor is backing growth over that window (since launch counts from 1.04, where every vault starts). PLSstr adds the vPLS staking rate. HEXstr adds the HTT discount to maturity: HTT pays 1 HEX at maturity like a zero-coupon bond, so buying under 1 HEX earns the gap if held. Only realized by holding to maturity. Simple APR, not compounded, not a promise.</small></h2>
 <div class="panel" id="yieldBox"></div>
 
 <h2>vPLS vs Vouch <small>Redemption ratio is getRate() on vPLS. DEX is the PulseX v2 vPLS/WPLS pool.</small></h2>
@@ -212,8 +212,8 @@ The floor only rises.</div>
   <div id="lpPos"></div>
   <div class="vaultbar" style="margin:0 0 14px;align-items:flex-end">
     <label><span class="sr-only">Add</span><input id="lpAmt" class="amt" inputmode="decimal" value="100"></label>
-    <a class="navtab" id="lpAdd" href="#" target="_blank" rel="noopener">Add on PulseX ↗</a>
-    <a class="navtab" id="lpRemove" href="#" target="_blank" rel="noopener">Remove on PulseX ↗</a>
+    <a class="navtab" id="lpAdd" href="#" target="_blank" rel="noopener">Add on Treasury ↗</a>
+    <a class="navtab" id="lpRemove" href="#" target="_blank" rel="noopener">Remove on Treasury ↗</a>
   </div>
   <div class="stats" id="lpBox"></div>
   <p class="note" id="lpNote"></p>
@@ -1918,7 +1918,7 @@ const DAI = "0xefD766cCb38EaF1dfd701853BFCe31359239F305";
 const VPLS_PAIR = "0x46814b3f18d90625b6e166bc2917bb64a635d797";
 const HEX_WPLS = "0x19bb45a7270177e303dee6eaa6f5ad700812ba98";
 const DAI_WPLS = "0xe56043671df55de5cdf8459710433c10324de0ae";
-const PULSEX = "https://ipfs.app.pulsex.com/#/swap";
+const PULSEX = "https://pulsestrategy369.com/strategyswap";
 const SWAP_TOPIC = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822";
 const CHAIN = {
   id: 369,
@@ -2548,8 +2548,8 @@ function paintHolders(){
     '<p class="note" style="margin:0 0 14px">'+a.label+(a.save?(' · '+fmtPct(a.save,1)+' cheaper'):'')+'</p>'+
     '<div class="stats">'+
       stat("Mint 1 "+r.cfg.token, (a.mintA==null?"—":fmt(a.mintA,4)+' '+r.cfg.assetSym)+'<div class="muted" style="font-size:12px">'+(a.mintQ==null?"—":fmt(a.mintQ,4)+' '+r.cfg.quoteSym)+' · '+fmtUsd(a.mintUsd)+'</div><div class="muted" style="font-size:12px">'+(r.quotaOpen?('quota '+fmtC(r.quotaTok)):'quota closed')+'</div>')+
-      stat("Buy 1 on PulseX", (a.dex==null?"—":fmt(a.dex,4)+' '+r.cfg.quoteSym)+'<div class="muted" style="font-size:12px">'+fmtUsd(a.dexUsd)+'</div><div style="margin-top:6px"><a href="'+PULSEX+'?inputCurrency='+r.cfg.quote+'&outputCurrency='+r.cfg.vault+'" target="_blank" rel="noopener">PulseX ↗</a></div>')+
-      stat("Hold "+r.cfg.assetSym+"?", '<div class="copy">Mint '+r.cfg.token+'. Same bag, liquid token, LP pair — and every mint pays the vault.</div>'+(wrap==null?'':'<div class="ok" style="font-size:12px;margin-top:6px">1 '+r.cfg.assetSym+' → '+fmt(wrap,4)+' '+r.cfg.token+'</div>')+'<div style="margin-top:6px"><a href="https://pulsestrategy369.com/treasury">Mint on Vaults</a></div>')+
+      stat("Buy 1 on PulseX", (a.dex==null?"—":fmt(a.dex,4)+' '+r.cfg.quoteSym)+'<div class="muted" style="font-size:12px">'+fmtUsd(a.dexUsd)+'</div><div style="margin-top:6px"><a href="'+PULSEX+'" target="_blank" rel="noopener">StrategySwap ↗</a></div>')+
+      stat("Hold "+r.cfg.assetSym+"?", '<div class="copy">Mint '+r.cfg.token+'. Same bag, liquid token, LP pair — and every mint pays the vault.</div>'+(wrap==null?'':'<div class="ok" style="font-size:12px;margin-top:6px">1 '+r.cfg.assetSym+' → '+fmt(wrap,4)+' '+r.cfg.token+'</div>')+'<div style="margin-top:6px"><a href="https://pulsestrategy369.com/treasury">Mint on Treasury</a></div>')+
       '<div class="stat"><div class="k sand">The floor only rises</div><div class="copy">4% of every mint stays in. More users and more churn through this vault = more backing per token. That\'s the yield for holders of '+r.cfg.token+'.</div></div>'+
     '</div>';
 }
@@ -2832,7 +2832,7 @@ function paintLpPos(){
   });
   slices+='</div>';
   el.innerHTML=
-    (majority?'<p class="note sand" style="margin:0 0 12px">You are the pool — '+pos.sharePct.toFixed(2)+'% of '+r.cfg.token+'/'+r.cfg.quoteSym+'. Every swap is against your inventory. The other ~'+(100-pos.sharePct).toFixed(4)+'% is locked burn liquidity (Uniswap V2 minimum 1,000 wei).</p>':'')+
+    (majority?'<p class="note sand" style="margin:0 0 12px">You are the pool — '+pos.sharePct.toFixed(2)+'% of '+r.cfg.token+'/'+r.cfg.quoteSym+'. Every swap is against your inventory. The other ~'+(100-pos.sharePct).toFixed(4)+'% is locked burn liquidity (PulseX v2 minimum 1,000 wei).</p>':'')+
     '<div class="stats" style="margin-bottom:14px">'+
       stat("Your share", (pos.sharePct==null?"—":pos.sharePct.toFixed(pos.sharePct>=10?2:4)+"%")+'<div class="muted" style="font-size:12px">'+fmtLp(pos.lpBal)+' LP'+(r.lpSupply!=null?(' · pool '+fmtLp(r.lpSupply)):'')+'</div>')+
       stat("Withdraw now", fmt(pos.vaultAmt,2)+' '+r.cfg.token+'<div class="muted" style="font-size:12px">+ '+fmt(pos.quoteAmt,2)+' '+r.cfg.quoteSym+'</div>')+
@@ -2895,9 +2895,9 @@ async function lookupWallet(addr){
 function paintLp(){
   const r = state.vaults.find(x => x.cfg.key===state.active);
   if(!r) return;
-  $("lpTitle").innerHTML = 'LP desk · '+r.cfg.token+'/'+r.cfg.quoteSym+' <small>PulseX v2 50/50. Mint/redeem pins spot to a rising band. Fees from this tape window, not an APR. LP token amounts look tiny on HEX pairs because Uniswap V2 supply uses 8-dec reserves.</small>';
-  $("lpAdd").href = "https://ipfs.app.pulsex.com/#/add/v2/"+r.cfg.vault+"/"+r.cfg.quote;
-  if($("lpRemove")) $("lpRemove").href = "https://ipfs.app.pulsex.com/#/remove/v2/"+r.cfg.vault+"/"+r.cfg.quote;
+  $("lpTitle").innerHTML = 'LP desk · '+r.cfg.token+'/'+r.cfg.quoteSym+' <small>PulseX v2 50/50. Mint/redeem pins spot to a rising band. Fees from this tape window, not an APR. LP token amounts look tiny on HEX pairs because PulseX v2 supply uses 8-dec reserves.</small>';
+  $("lpAdd").href = "https://pulsestrategy369.com/treasury?vault="+encodeURIComponent(r.cfg.key)+"&lp=add#lpBox";
+  if($("lpRemove")) $("lpRemove").href = "https://pulsestrategy369.com/treasury?vault="+encodeURIComponent(r.cfg.key)+"&lp=rem#lpBox";
   const floorIl = (r.dex>0 && r.floor)? ilPct(r.floor/r.dex) : null;
   const ceilIl = (r.dex>0 && r.ceil)? ilPct(r.ceil/r.dex) : null;
   const toFloor = (r.dex>0 && r.floor>0) ? (r.dex/r.floor-1)*100 : null;
@@ -3096,13 +3096,13 @@ function paintArb(){
   $("arbUnit").textContent = r.cfg.token;
   const custom = parseFloat($("arbSize").value);
   const ticket = (custom>0) ? arbAtSize(r, custom) : maxArb(r);
-  const swap = PULSEX+'?inputCurrency='+r.cfg.quote+'&outputCurrency='+r.cfg.vault;
+  const swap = PULSEX;
   let html = '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px">'+
     '<div style="display:flex;flex-wrap:wrap;gap:8px">'+chipBand(r.band)+
     '<span class="chip">Floor '+(r.floor==null?"—":fmt(r.floor,4)+' '+r.cfg.quoteSym)+'</span>'+
     '<span class="chip">DEX '+(r.dex==null?"—":fmt(r.dex,4)+' '+r.cfg.quoteSym)+'</span>'+
     '<span class="chip">Ceiling '+(r.ceil==null?"—":fmt(r.ceil,4)+' '+r.cfg.quoteSym)+'</span></div>'+
-    '<a class="navtab" href="'+swap+'" target="_blank" rel="noopener">PulseX '+r.cfg.token+' ↗</a></div>'+meter(r);
+    '<a class="navtab" href="'+swap+'" target="_blank" rel="noopener">StrategySwap '+r.cfg.token+' ↗</a></div>'+meter(r);
   if(ticket.side==="none"){
     html += '<p class="note">'+(ticket.limiter||"Inside the band")+'.</p>';
   } else {
