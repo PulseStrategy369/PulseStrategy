@@ -7,7 +7,7 @@
 <script>
 (function(){var W=980,m=document.querySelector('meta[name=viewport]');if(!m)return;var w=Math.min(screen.width||W,window.innerWidth||W);if(w<W)m.setAttribute('content','width='+W+', initial-scale='+(w/W).toFixed(4)+', minimum-scale=0.2, maximum-scale=5, user-scalable=yes');})();
 </script>
-<title>PulseStrategy Verify · PulseChain BlockExplorer & Contract Scanner</title>
+<title>Verify · PulseChain BlockExplorer & Contract Scanner</title>
 <meta name="description" content="PulseChain BlockExplorer and Contract Scanner. Verify everything.">
 <meta name="theme-color" content="#16161f">
 <link rel="icon" href="https://pulsestrategy369.com/favicon.ico" sizes="48x48">
@@ -914,7 +914,7 @@ Verify everything.</small>
 <section class="promo">
   <div class="inner">
     <h3>THE FLOOR ONLY RISES.</h3>
-    <div class="sub">PulseVerify is free, open, and serverless — built and given away by <b>PulseStrategy</b>, a family of ownerless vault tokens designed around one rule: the amount of backing behind each token can never go down. Not "shouldn't." <i>Cannot.</i></div>
+    <div class="sub">Verify is free, open, and serverless — built and given away by <b>PulseStrategy</b>, a family of ownerless vault tokens designed around one rule: the amount of backing behind each token can never go down. Not "shouldn't." <i>Cannot.</i></div>
     <div id="ps-live" class="pslive"></div>
     <ul>
       <li><b>No owner. No admin keys.</b> No pause switch, no upgrades, no governance — the rules can never change.</li>
@@ -954,7 +954,7 @@ Verify everything.</small>
   <div style="margin-bottom:14px;opacity:.85">
     The <b>explorer</b>, <b>Treasury</b> and <b>TreasuryLauncher</b> are separate pages — download each from its own page: grab the explorer here, then open <a class="vaultlink" href="https://pulsestrategy369.com/treasury">Treasury</a> or <a class="launchlink" href="https://pulsestrategy369.com/launcher">TreasuryLauncher</a> and download from there.
   </div>
-  PulseVerify reads public PulseChain RPC directly from your browser — no server, no database, no tracking. Sourcify verification status, DEX prices, safety checks, and contract reads are all computed live on your device from public on-chain data.<br><br>
+  Verify reads public PulseChain RPC directly from your browser — no server, no database, no tracking. Sourcify verification status, DEX prices, safety checks, and contract reads are all computed live on your device from public on-chain data.<br><br>
   Free tool from <a href="https://pulsestrategy369.com">PulseStrategy</a> · <a href="https://x.com/pulsestrategy" target="_blank" rel="noopener">@pulsestrategy</a> · the floor only rises · <span id="buildTag" style="font-family:var(--mono)"></span>
 <button type="button" class="ps-disc" id="psDiscOpen">Disclosure</button>
 </footer>
@@ -1757,7 +1757,8 @@ const FACTORIES = [
    admin.kind says which getter names the admin: owner(), feeToSetter(), authorizer(). 'none' = no admin getter answers and the source has no admin setter.
    Pulse Check reads that getter live and says so if the answer no longer matches admin.addr. */
 const KNOWN_CONTRACTS = [
-  {addr:"0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8", name:"PulseStrategy Swap Router", dex:"PulseStrategy", type:"router", srcfy:"exact", scan:true, admin:{kind:'none'}, note:"It holds nothing between swaps and has no fee, pause, upgrade or withdraw function. Its one stored address (_activePool) is the pool being swapped with, set before a swap and cleared after.", ps:true},
+  {addr:"0xdC7Fd46d0C2CBC41D089476264b95508E7E528c8", name:"StrategySwap Router", dex:"PulseStrategy", type:"router", srcfy:"exact", scan:true, admin:{kind:'none'}, note:"Ownerless, immutable, and zero-fee. Holds nothing between swaps and has no pause, upgrade, or withdraw function. Its one stored address (_activePool) is the pool being swapped with, set before a swap and cleared after. Also supports atomic Vault mint/redeem and Vouch WPLS\u2192vPLS.", ps:true},
+  {addr:"0xEfF4a05F7eB5b3cb19F48B4F2D0D2704fC38AD2f", name:"LPFeeShare", dex:"PulseStrategy", type:"LP rewards", srcfy:"exact", scan:true, admin:{kind:'none'}, fundingGate:true, note:"Ownerless LP fee-share drip. PROTOCOL_FEE (0x3E5a5764EBd24d8142638366d4c5674D86c2EC64) can only call deposit() to fund 30-day drips and is blocked from earning rewards; it cannot withdraw user funds, pause, mint, or alter pool rules."},
   {addr:"0x98bf93ebf5c380C0e6Ae8e192A7e2AE08edAcc02", name:"PulseX v1 router", dex:"PulseX", type:"router", srcfy:"partial", scan:true, admin:{kind:'none'}, note:"Factory and WPLS are fixed in the code."},
   {addr:"0x165C3410fC91EF562C50559f7d2289fEbed552d9", name:"PulseX v2 router", dex:"PulseX", type:"router", srcfy:"partial", scan:true, admin:{kind:'none'}, note:"Factory and WPLS are fixed in the code."},
   {addr:"0x1715a3E4A142d8b698131108995174F37aEBA10D", name:"PulseX v1 factory", dex:"PulseX", type:"factory", srcfy:"partial", scan:true, admin:{kind:"feeToSetter",addr:"0x3a27c0a67d6bbc3dc024af200bb309cb1fe1f091",wallet:true,powers:"The feeToSetter can switch the protocol fee on or off (setFeeTo) and hand that role to someone else (setFeeToSetter). It cannot move pool funds, change pair code, or touch a swap."}},
@@ -2720,7 +2721,7 @@ function pfGCal(title, day){
 }
 function pfIcs(title, day){
   const s = pfDayDate(day), e = new Date(s.getTime()+86400000);
-  const body = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PulseVerify//HEX//EN\r\nBEGIN:VEVENT\r\nDTSTART:'+pfIcsStamp(s)+'\r\nDTEND:'+pfIcsStamp(e)+'\r\nSUMMARY:'+String(title).replace(/[\r\n]/g,' ')+'\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  const body = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Verify//HEX//EN\r\nBEGIN:VEVENT\r\nDTSTART:'+pfIcsStamp(s)+'\r\nDTEND:'+pfIcsStamp(e)+'\r\nSUMMARY:'+String(title).replace(/[\r\n]/g,' ')+'\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([body], {type:'text/calendar'}));
   a.download = 'hex-stake-day.ics';
@@ -3913,7 +3914,7 @@ document.addEventListener('click', function(e){
   if(box.getAttribute('data-i')===String(i) && !box.hidden){ box.hidden = true; return; }
   box.hidden = false;
   box.setAttribute('data-i', String(i));
-  const scan = b.token ? '<div class="pfrule"><a href="#a='+esc(b.token)+'">View this token in PulseVerify</a></div>' : '';
+  const scan = b.token ? '<div class="pfrule"><a href="#a='+esc(b.token)+'">View this token in Verify</a></div>' : '';
   box.innerHTML = '<b>'+esc((b.emoji?b.emoji+' ':'')+b.name)+'</b><div class="pfrule">'+esc(b.why||'')+'</div>'+(b.amt?'<div class="pfrule">'+esc(b.amt)+'</div>':'')+scan;
 });
 /* Round 35: painted card "Why: …" line removed; #rkwhy stays for badge tap details. */
@@ -4187,7 +4188,7 @@ function hhcCardNo(addr, board, label){
   const T = HHC_TIERS.find(x=>u >= x.lo && u < x.lo + x.w) || HHC_TIERS[HHC_TIERS.length-1];
   const n = T.cards[Number((u - T.lo) * BigInt(T.cards.length) / T.w)];
   const pad = String(n).padStart(4, "0");
-  return {n, short: "#"+pad+"/5555", full: pad, tier: T.t, odds: T.p, perCard: "1 in "+Math.round(T.each).toLocaleString("en-US"), flair: {t:T.t, c:HHC_TIER_COL[T.t]}, board: String(board||"").toLowerCase(), label: label || (String(board||"").toLowerCase()==="pulseverify" ? "PulseVerify" : "this vault")};
+  return {n, short: "#"+pad+"/5555", full: pad, tier: T.t, odds: T.p, perCard: "1 in "+Math.round(T.each).toLocaleString("en-US"), flair: {t:T.t, c:HHC_TIER_COL[T.t]}, board: String(board||"").toLowerCase(), label: label || (String(board||"").toLowerCase()==="pulseverify" ? "Verify" : "this vault")};
 }
 /* Footer number block, shared by HH and PulseVerify cards: "CARD #0069/5555 · SPECIAL RARE". */
 function hhcDrawCardNo(g, x, y, no, col, MO, MI){
@@ -5485,7 +5486,7 @@ async function rkDrawCard(d, scale, pin){
   });
   /* Footer: y 1370..1460. */
   g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X0, 1370); g.lineTo(X1, 1370); g.stroke();
-  g.textAlign = 'left'; g.fillStyle = '#F7F8FB'; g.font = '600 20px '+MI; g.fillText('PULSEVERIFY', X0, 1414);
+  g.textAlign = 'left'; g.fillStyle = '#F7F8FB'; g.font = '600 20px '+MI; g.fillText('VERIFY', X0, 1414);
   g.fillStyle = '#6a7080'; g.font = '500 18px '+SG; g.fillText(usedPin ? 'Pinned VaultNFT' : 'Holdings, not identity', X0, 1446);
   g.textAlign = 'right'; g.fillStyle = '#6a7080'; g.font = '500 18px '+SG; g.fillText('pulsestrategy369.com/explorer', X1, 1446);
   let blob = null;
@@ -5517,13 +5518,13 @@ function rkWarmCard(){
   }).catch(()=>null);
 }
 async function rkSendShare(blob, text){
-  return hhcShareSheet(blob, text, {filename: 'PulseVerify-rank.png', title: 'PulseVerify'});
+  return hhcShareSheet(blob, text, {filename: 'verify-rank.png', title: 'Verify'});
 }
 async function rkViewCard(){
   const d = _pf; if(!d) return;
   if(!rkCardBlob) hhcLoadingShow();
   let blob = null; try{ blob = await rkWarmCard(); } finally { hhcLoadingHide(); }
-  if(blob) hhcShowCard(blob, RK_RARE[d.rarity] ? d.rarity : 'Common', {name:'PulseVerify', onShare: pfShare, plain:true});
+  if(blob) hhcShowCard(blob, RK_RARE[d.rarity] ? d.rarity : 'Common', {name:'Verify', onShare: pfShare, plain:true});
 }
 async function pfShare(){
   const d = _pf; if(!d || hhcIsContractSync(d.addr)) return;
@@ -5538,7 +5539,7 @@ function rkSaveCard(){
     if(!blob) return;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'pulseverify-rank.png';
+    a.download = 'verify-rank.png';
     a.click();
   });
 }
@@ -5716,7 +5717,6 @@ async function renderPortfolio(){
       _pf = hit.pf;
       $('d-body').innerHTML = hit.html;
       if(window.PS && PS.want) PS.want(addr);
-      console.log('[rank] requests', 0);
       try{ rkMintState(); }catch(e){}
       let sig = '';
       try{ sig = await rkStamp(addr); }catch(e){ return; }
@@ -6350,7 +6350,6 @@ async function renderPortfolio(){
     showErr('Rank could not be read: '+(e.shortMessage||e.message));
   }finally{
     rkWatch(false);
-    console.log('[rank] requests', rkReqs);
   }
 }
 
@@ -8343,6 +8342,30 @@ function scanVerifiedTraps(meta){
     out.push({state:'warn', pen:8, lbl:'Verified source: loop inside transfer',
       det:'Transfer walks a list. A dividend tracker does this on purpose. A list that can grow can also make a real sell run out of gas while a one-token test still passes.'});
   }
+  const looksProxy = /\b(Proxy|Upgradeable|ERC1967|UUPS|Beacon|Diamond|Facet|Fallback|delegatecall)\b/i.test((meta.name||'')+' ') && /\b(ERC1967|_implementation|_delegate|implementation\(\))/i.test(src);
+  if(/\bdelegatecall\s*\(/.test(src) && !looksProxy){
+    out.push({state:'warn', pen:25, lbl:'Verified source: delegatecall in a non-proxy contract',
+      det:'delegatecall executes outside code using this contract’s storage and balances. Unless this is a known proxy or router, review what target it calls.'});
+  }
+  if(/\bcreate2\s*\(/.test(src) && /\bselfdestruct\b/.test(src)){
+    out.push({pen:45, hard:true, lbl:'Verified source: create2 + selfdestruct (metamorphic risk)',
+      det:'Combining create2 with selfdestruct lets the deployer destroy and redeploy completely different bytecode at the same address.'});
+  }
+  if(/\bblock\.timestamp\s*(?:>|>=|<|<=)\s*(?:\d{9,}|launchTime|tradingStart|killTime|deadline|endTime)\b/.test(xfer) && /\brevert\b|\brequire\s*\(/.test(xfer)){
+    out.push({state:'warn', pen:15, lbl:'Verified source: time-gated transfer rule',
+      det:'Transfer checks block.timestamp against a date or stored timestamp. That can be a normal launch window, or a delayed kill switch that blocks sells later.'});
+  }
+  const apprFn = fns.filter(f => /^(?:transferFrom|allowance|_spendAllowance)$/.test(f.name||'')).map(f => f.body).join('\n');
+  if(apprFn && /(?:msg\.sender|_msgSender\(\))\s*==\s*(?:0x[a-fA-F0-9]{40}|\w*(?:admin|owner|dev|tax|fee|treasury|router|backdoor|operator)\w*)/i.test(apprFn)){
+    out.push({pen:40, hard:true, lbl:'Verified source: hardcoded approval bypass',
+      det:'transferFrom or allowance checks msg.sender against a special address. That wallet can move tokens without a normal ERC-20 approval.'});
+  }
+  const feeFns = fns.filter(f => /^(?:set|update|change).*(?:fee|tax)/i.test(f.name||''));
+  const uncappedFee = feeFns.filter(f => !/require\s*\([^)]*(?:<=|<)\s*\d+|revert\b/.test(f.body));
+  if(uncappedFee.length){
+    out.push({state:'warn', pen:18, lbl:'Verified source: fee setter without an obvious cap',
+      det: esc(uncappedFee.map(f=>f.name+'()').slice(0,4).join(', '))+' assigns a fee or tax without an obvious upper-bound require(). An owner could raise fees up to 100%.'});
+  }
   return out;
 }
 async function fetchVerifiedLight(addr){
@@ -8385,14 +8408,22 @@ async function findDexPair(token){
     hits.push({pair:wordAddr(hex), dex:calls[i].f.name, quote:calls[i].q});
   });
   if(!hits.length) return null;
-  const rraw = await multiCall(hits.map(h=>({to:h.pair, data:'0x0902f1ac'})));
-  let best=null, bestK=-1n;
+  const [rraw, t0raw] = await Promise.all([
+    multiCall(hits.map(h=>({to:h.pair, data:'0x0902f1ac'}))),
+    multiCall(hits.map(h=>({to:h.pair, data:'0x0dfe1681'})))
+  ]);
+  let best=null, bestScore=-1;
   rraw.forEach((resHex,i)=>{
-    if(!resHex) return;
+    if(!resHex || resHex.length<130) return;
     const h = resHex.replace(/^0x/,'');
     const r0=hexToBig('0x'+h.slice(0,64)), r1=hexToBig('0x'+h.slice(64,128));
-    const K=r0*r1;
-    if(K>bestK) bestK=K, best={pair:hits[i].pair, dex:hits[i].dex, quote:hits[i].quote, r0, r1};
+    if(r0===0n || r1===0n) return;
+    const t0 = wordAddr(t0raw[i]);
+    const qAddr = hits[i].quote.addr.toLowerCase();
+    const qSide = t0 ? (t0===qAddr ? r0 : r1) : r1;
+    const dec = QUOTE_DEC[hits[i].quote.sym]!=null ? QUOTE_DEC[hits[i].quote.sym] : 18;
+    const qNorm = Number(qSide) / Math.pow(10, dec);
+    if(qNorm>bestScore){ bestScore=qNorm; best={pair:hits[i].pair, dex:hits[i].dex, quote:hits[i].quote, r0, r1}; }
   });
   return best;
 }
@@ -8733,7 +8764,8 @@ function decodeAddressArray(hex){
   return out;
 }
 async function flagCounts(addr, code){
-  const has = s => String(code||'').includes('63'+s);
+  const sels = extractPush4(code);
+  const has = s => sels.has(String(s||'').toLowerCase());
   const out = {blacklist:null, frozen:null, blockedTo:null, partial:false};
   if(has('3bbab179')){
     try{
@@ -8775,7 +8807,11 @@ function holderLabel(h){
 }
 function hasSelfdestruct(code){
   let c = String(code||'').toLowerCase().replace(/^0x/,'');
-  const metaAt = c.lastIndexOf('a264697066735822');
+  let metaAt = -1;
+  for(const tag of ['a264697066735822', 'a265627a7a7231', 'a165627a7a7230']){
+    const idx = c.lastIndexOf(tag);
+    if(idx>0 && (metaAt<0 || idx<metaAt)) metaAt = idx;
+  }
   if(metaAt>0) c = c.slice(0, metaAt);
   const push = {'60':1,'61':2,'62':3,'63':4,'64':5,'65':6,'66':7,'67':8,'68':9,'69':10,'6a':11,'6b':12,'6c':13,'6d':14,'6e':15,'6f':16,'70':17,'71':18,'72':19,'73':20,'74':21,'75':22,'76':23,'77':24,'78':25,'79':26,'7a':27,'7b':28,'7c':29,'7d':30,'7e':31,'7f':32};
   for(let i=0;i<c.length;){
@@ -8846,9 +8882,25 @@ async function topHolders(token){
     return { addr:String(a.hash||'').toLowerCase(), name:[a.name, tags].filter(Boolean).join(' · '), contract:!!a.is_contract, value:decToBig(it.value) };
   }).filter(h=>h.addr && h.value>0n);
 }
+async function probeMultisig(who){
+  if(!who || who===ZERO.toLowerCase() || who===DEAD.toLowerCase()) return null;
+  try{
+    const [owHex, thHex] = await Promise.all([
+      call(who, '0xa0e67e2b').catch(()=>null),
+      call(who, '0xe75235b8').catch(()=>null)
+    ]);
+    const owners = decodeAddressArray(owHex);
+    const thWord = retWord(thHex);
+    if(owners && owners.length>0 && thWord){
+      const th = Number(hexToBig(thWord));
+      if(th>=1 && th<=owners.length) return {threshold:th, owners:owners.length};
+    }
+  }catch(e){}
+  return null;
+}
 async function probeProxy(addr, code){
   const cloneOf = eip1167Target(code);
-  const out = {cloneOf, implAddr:'', admin:null, beaconAddr:null, beaconCtl:'', upgradeLive:false, beaconProxy:false, readAt: cloneOf || '', err:'', hasImpl:false, hasBeacon:false};
+  const out = {cloneOf, implAddr:'', admin:null, adminSafe:null, beaconAddr:null, beaconCtl:'', beaconSafe:null, isDiamond:false, upgradeLive:false, beaconProxy:false, readAt: cloneOf || '', err:'', hasImpl:false, hasBeacon:false};
   try{
     const [impl, admin, beacon] = await Promise.all([
       rpc('eth_getStorageAt',[addr, IMPL_SLOT,'latest']),
@@ -8873,13 +8925,25 @@ async function probeProxy(addr, code){
         }
       }catch(e){}
     }
+    if(!hasImpl && !hasBeacon && !cloneOf && extractPush4(code).has('7a0ed627')){
+      try{
+        const fx = await call(addr, '0x7a0ed627');
+        if(fx && fx.length>130) out.isDiamond = true;
+      }catch(e){}
+    }
+    const [adminSafe, beaconSafe] = await Promise.all([
+      adm ? probeMultisig(adm) : Promise.resolve(null),
+      out.beaconCtl ? probeMultisig(out.beaconCtl) : Promise.resolve(null)
+    ]);
     const implAddr = hasImpl ? wordAddr(impl) : (implFromBeacon || '');
     out.implAddr = implAddr || '';
     out.implFromBeacon = implFromBeacon || '';
     out.admin = adm;
+    out.adminSafe = adminSafe;
     out.beaconAddr = beaconAddr;
+    out.beaconSafe = beaconSafe;
     out.beaconProxy = !!hasBeacon;
-    out.upgradeLive = !!(hasImpl || hasBeacon);
+    out.upgradeLive = !!(hasImpl || hasBeacon || out.isDiamond);
     out.readAt = implAddr || cloneOf || '';
     out.hasImpl = !!hasImpl;
     out.hasBeacon = !!hasBeacon;
@@ -9039,10 +9103,10 @@ function knownBadgeHtml(k){
 /* A contract on the known list: say what it is, whether its source is published, and who (if anyone) holds an admin key. The admin getter is read live. */
 async function knownContractRows(k, addr, regLine, push){
   const ad = k.admin;
-  const head = (k.ps ? 'This is the PulseStrategy Swap Router. ' : k.name+' is a '+k.dex+' '+k.type+'. ')+'It is on the known-contracts list that the PulseStrategy Swap page uses. ';
+  const head = (k.ps ? 'This is the StrategySwap Router. ' : k.name+' is a '+k.dex+' '+k.type+'. ')+'It is on the known-contracts list that the StrategySwap page uses. ';
   const src = (regLine ? ('Source: '+regLine+'. ') : ('Source: '+knownSrcText(k)+'. '));
   const note = k.note ? ' '+k.note : '';
-  const lbl = k.ps ? 'PulseStrategy Swap Router, no admin' : 'Known contract: '+k.name;
+  const lbl = k.ps ? 'StrategySwap Router, no admin' : 'Known contract: '+k.name;
   if(ad.kind==='none'){
     let ownerAns = null;
     try{ ownerAns = retWord(await call(addr, KNOWN_ADMIN_SEL.owner)); }catch(e){}
@@ -9051,7 +9115,7 @@ async function knownContractRows(k, addr, regLine, push){
       return;
     }
     push(knownVerified(k)?'pass':'info', lbl,
-      head+src+'No owner and no admin key: owner() has no answer and the contract has no function that an admin wallet can call.'+note+(knownVerified(k)?'':' The code cannot be read, so this rests on the function list in the bytecode.'));
+      head+src+(k.fundingGate?'No owner and no withdrawal/admin key: owner() has no answer; only deposit() is gated to the hardcoded PROTOCOL_FEE funding address (and pool funder).':'No owner and no admin key: owner() has no answer and the contract has no function that an admin wallet can call.')+note+(knownVerified(k)?'':' The code cannot be read, so this rests on the function list in the bytecode.'));
     return;
   }
   let w = null;
@@ -9101,7 +9165,7 @@ function knownListHtml(){
     <div class="kcaddr">${linkAddr(k.addr)}</div>
   </div>`).join('');
   return `<details class="kclist"><summary>Known PulseChain contracts (${KNOWN_CONTRACTS.length})</summary>
-    <div class="small-note" style="margin:8px 0">The same list the PulseStrategy Swap page uses. Open one to run Pulse Check on it. Verified means the source is published on Sourcify or PulseScan. Admin is read from the chain.</div>${rows}</details>`;
+    <div class="small-note" style="margin:8px 0">The same list the StrategySwap page uses. Open one to run Pulse Check on it. Verified means the source is published on Sourcify or PulseScan. Admin is read from the chain.</div>${rows}</details>`;
 }
 async function runSafety(){
   const addr = cur.addr, code = (cur.code||'').toLowerCase();
@@ -9303,16 +9367,20 @@ async function runSafety(){
       if(readAt && String(readAt).toLowerCase()!==addr.toLowerCase() && implCodeHex && implCodeHex.length>4){
         extractPush4(implCodeHex).forEach(s=>sels.add(s));
       }
-      if(hasImpl || hasBeacon){
+      const adminTag = proxyEarly.adminSafe ? (' (Safe '+proxyEarly.adminSafe.threshold+'/'+proxyEarly.adminSafe.owners+' multisig)') : '';
+      const beaconTag = proxyEarly.beaconSafe ? (' (Safe '+proxyEarly.beaconSafe.threshold+'/'+proxyEarly.beaconSafe.owners+' multisig)') : '';
+      if(hasImpl || hasBeacon || proxyEarly.isDiamond){
         upgradeLive = true;
-        if(hasBeacon){
+        if(proxyEarly.isDiamond){
+          proxyRow = ['fail','Upgradeable Diamond (EIP-2535)', 'This contract exposes facets() and routes calls to multiple facet contracts that can be replaced. A clean scan today does not hold after a diamondCut.', 35];
+        }else if(hasBeacon){
           beaconProxy = true;
-          const who = beaconCtl ? short(beaconCtl,6) : (adm ? short(adm,6) : (ownerLive ? short(owner,6) : 'an admin'));
+          const who = beaconCtl ? short(beaconCtl,6)+beaconTag : (adm ? short(adm,6)+adminTag : (ownerLive ? short(owner,6) : 'an admin'));
           proxyRow = ['fail','Upgradeable beacon', 'This is a beacon proxy. Beacon '+short(beaconAddr,6)+(implFromBeacon?'. The code it points at is '+short(implFromBeacon,6):'')+'. '+who+' controls that beacon. They can change taxes, block selling, or add minting at any time. A clean scan today does not hold after an upgrade.', 40];
         }else{
           const where = 'implementation '+short(implAddr,6);
           if(adm && adm!==ZERO.toLowerCase() && adm!==DEAD.toLowerCase())
-            proxyRow = ['fail','Upgradeable proxy', 'The code can be swapped later. '+where+'. Admin '+short(adm,6)+' is live. A clean scan today does not hold after an upgrade.', 40];
+            proxyRow = ['fail','Upgradeable proxy', 'The code can be swapped later. '+where+'. Admin '+short(adm,6)+adminTag+' is live. A clean scan today does not hold after an upgrade.', 40];
           else if(ownerLive)
             proxyRow = ['fail','Upgradeable (UUPS / owner)', 'Proxy slot is set ('+where+') and owner() is live. The running code can still be replaced. A clean scan today does not hold after an upgrade.', 40];
           else
@@ -9909,18 +9977,6 @@ async function sourcifyStatus(addr){
       if(st === undefined) st = null;
     }catch(e){}
   }
-  if(st === undefined){
-    try{
-      const r = await fetch(SOURCIFY + '/check-all-by-addresses?addresses=' + addr + '&chainIds=369');
-      if(r.ok){
-        const j = await r.json();
-        const en = Array.isArray(j) ? j[0] : null;
-        const c = en && Array.isArray(en.chainIds) ? en.chainIds.find(x=>String(x.chainId)==='369') : null;
-        st = c ? ((c.status==='perfect'||c.status==='full') ? 'full' : 'partial')
-               : (en && en.status && en.status !== 'false' ? 'partial' : null);
-      }
-    }catch(e){}
-  }
   _srcfyCache[k] = st;
   window._regNotes = _regNotes;
   return st;
@@ -10496,7 +10552,7 @@ async function ensureWc(){
     showQrModal: true,
     rpcMap: {369: RPC},
     metadata: {
-      name: 'PulseStrategy — PulseVerify',
+      name: 'PulseStrategy — Verify',
       description: 'Trustless PulseChain explorer — verify it yourself',
       url: (location.origin && location.origin!=='null') ? location.origin : 'https://pulsestrategy369.com',
       icons: []
@@ -10564,7 +10620,7 @@ function showTools(){
     <button class="btn-ghost" onclick="watchTx()">Watch</button></div>
     <div id="watch-out"></div>
     <div class="sub-h">Sign / verify a message</div>
-    <div class="field"><label>Message</label><textarea id="sig-msg" style="min-height:60px" placeholder="I control this address — signed via PulseVerify"></textarea></div>
+    <div class="field"><label>Message</label><textarea id="sig-msg" style="min-height:60px" placeholder="I control this address — signed via Verify"></textarea></div>
     <div class="toolbar" style="margin:0 0 10px"><button class="btn-ghost" onclick="signMsg()">✍ Sign with wallet</button>
     <button class="btn-ghost" onclick="verifyMsg()">✔ Verify signature</button></div>
     <div class="field"><label>Signature</label><input id="sig-sig" placeholder="0x…"></div>
@@ -10996,7 +11052,7 @@ async function renderHoldings(){
   $('d-body').innerHTML = `
     <div id="hold-rows">${hit && hit.html ? hit.html : '<div class="loading"><span class="spin"></span><br>Checking balances against known PulseChain tokens…</div>'}</div>
     <div class="toolbar"><button class="btn-ghost" id="disc-btn" onclick="discoverTokens()">🔎 Scan recent activity for more tokens</button></div>
-    <div class="small-note">Without an indexing database no explorer page can list every token an address has <i>ever</i> touched — so PulseVerify checks a curated list of major PulseChain tokens live via RPC, and the scan button discovers anything else the address moved in roughly the last day of blocks. USD values are PulseX spot estimates, not oracle prices. A repeat visit keeps those prices until a balance changes.</div>`;
+    <div class="small-note">Without an indexing database no explorer page can list every token an address has <i>ever</i> touched — so Verify checks a curated list of major PulseChain tokens live via RPC, and the scan button discovers anything else the address moved in roughly the last day of blocks. USD values are PulseX spot estimates, not oracle prices. A repeat visit keeps those prices until a balance changes.</div>`;
   let raw = null;
   try{ raw = await multiCall(holdCalls(addr, extras)); }
   catch(e){
@@ -11265,7 +11321,7 @@ async function watchTx(){
         clearInterval(watchTimer);
         const okk = hexToNum(r.status)===1;
         out.innerHTML = `<div class="${okk?'okbox':'errbox'}">${okk?'✔ Confirmed':'✖ Reverted'} in block ${linkBlk(hexToNum(r.blockNumber))} · ${linkTx(hsh)}</div>`;
-        try{ if(window.Notification && Notification.permission==='granted') new Notification('PulseVerify: transaction '+(okk?'confirmed ✔':'reverted ✖'), {body: short(hsh,8)}); }catch(e){}
+        try{ if(window.Notification && Notification.permission==='granted') new Notification('Verify: transaction '+(okk?'confirmed ✔':'reverted ✖'), {body: short(hsh,8)}); }catch(e){}
       }
     }catch(e){}
   };
@@ -11334,8 +11390,8 @@ try{
           e.preventDefault();
           var a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([buf], {type:'text/html'}));
-          a.download = 'pulseverify-v53.html';
-          a.click(); URL.revokeObjectURL(a.href);
+          a.download = 'verify.html';
+          a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
         };
       });
     }).catch(function(){ if(hashEl) hashEl.textContent = 'unavailable (fetch blocked in this view)'; });
