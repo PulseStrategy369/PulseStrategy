@@ -229,7 +229,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:20p
 .tab.on{background:var(--panel2);color:var(--text);border-color:var(--line)}
 .maxbtn{background:transparent;border:1px solid var(--line);color:var(--violet);border-radius:8px;font-size:11px;font-weight:600;padding:6px 10px;cursor:pointer}
 .preview{padding:6px 2px 12px;font-size:13px;color:var(--mut)}
-.preview .row{display:flex;justify-content:space-between;padding:4px 0}
+.preview .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0}
 .preview .row span:last-child{font-family:'IBM Plex Mono';color:var(--text)}
 .preview .row.pick span:last-child{color:var(--mint)}
 .card > .tabs .tab{letter-spacing:0;font-size:11px;padding:12px 4px}
@@ -270,6 +270,18 @@ a.chip{color:var(--mut);text-decoration:none}
 .slipchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .slipchip{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;font-size:11px;padding:5px 8px;cursor:pointer;font-family:'IBM Plex Mono'}
 .slipchip.on{border-color:var(--pulse);color:var(--text)}
+.br-auto-note{font-size:11px;color:var(--mut);margin:4px 0 6px;line-height:1.4;text-align:right}
+.br-detail{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.br-detail .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12px;color:var(--mut)}
+.br-detail .row span:last-child{font-family:'IBM Plex Mono';color:var(--text);text-align:right}
+.br-detail .row span.warn-mid{color:#f5b942}
+.br-detail .row span.warn-bad{color:#ff6b6b}
+.br-rtog{background:transparent;border:0;color:var(--pulse);font-size:12px;padding:4px 0;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:4px}
+.br-rbody{margin:4px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:11.5px;line-height:1.5;color:var(--mut);font-family:'IBM Plex Mono'}
+.br-rbody div{padding:2px 0}
+.br-fresh{font-size:11px;color:var(--mut);margin:6px 0 0;line-height:1.4}
+.slipin{width:58px;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;font-size:11px;padding:4px 6px;text-align:center;font-family:'IBM Plex Mono'}
+.slipin.on{border-color:var(--pulse)}
 .pctrow{display:flex;gap:8px;margin:4px 0 10px}
 .pctrow button{flex:1;background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;font-size:13px;padding:10px 8px;cursor:pointer;font-family:'Space Grotesk';font-weight:600}
 .pctrow button.on{border-color:var(--pulse);color:var(--text);box-shadow:0 0 0 1px var(--pulse) inset}
@@ -467,7 +479,7 @@ The floor only rises.</div>
         <button class="apill qpill" data-q="500">5% / epoch</button>
         <button class="apill qpill on" data-q="1000">10% / epoch</button>
       </div>
-      <p class="sub" style="color:var(--mut);font-size:12px;margin-top:8px;line-height:1.6">Each 7-day epoch only that percent of <b>current supply</b> can be minted. 5% on a supply of 100 means 5 new tokens this week; 10% means 10. After the cap fills, buy on PulseX until the next epoch. The week you launch is uncapped — same as PLSstr — so the vault can bootstrap. From the next epoch the 5% or 10% cap applies, holds 13 weeks, then decays to 1% over 39 weeks, then stays at 1%.</p>
+      <p class="sub" style="color:var(--mut);font-size:12px;margin-top:8px;line-height:1.6">Each 7-day epoch only that percent of <b>current supply</b> can be minted. 5% on a supply of 100 means 5 new tokens this week; 10% means 10. After the cap fills, buy on PulseX until the next epoch. The week you launch is uncapped — same as PLSstr — so the vault can bootstrap. From the next epoch the 5% or 10% cap applies, holds 12 capped weeks (13 epochs total from genesis), then decays to 1% over 39 weeks, then stays at 1%.</p>
     </div>
     <div style="height:12px"></div>
     <div class="field">
@@ -492,7 +504,7 @@ The floor only rises.</div>
         <button class="chip chipbtn" id="createdCopy">Copy address</button>
         <button class="chip chipbtn" id="createdShare">Copy vault link</button>
         <button class="chip chipbtn" id="createdOpen">Open this vault</button>
-        <a class="chip chipbtn" id="createdScan" target="_blank" rel="noopener">View on PulseVerify ↗</a>
+        <a class="chip chipbtn" id="createdScan" target="_blank" rel="noopener">View on Verify ↗</a>
         <a class="chip chipbtn" id="createdTx" target="_blank" rel="noopener">Your transaction ↗</a>
       </div>
       <p style="margin:12px 0 0;font-size:12px;color:var(--mut)" id="createdNote">This page remembers it on this device. The token is already in this wallet from the first mint. It is also in the <b>VaultCreated</b> event of your transaction.</p>
@@ -616,8 +628,20 @@ The floor only rises.</div>
         <div class="row" id="brRowSwap"><span id="brSwapName">Swap</span><span id="brSwapOut">—</span></div>
         <div class="row"><span>Min received</span><span id="brMin">—</span></div>
         <div class="row"><span>Max slippage</span><span class="slipchips" id="brSlip"></span></div>
+      <div class="br-auto-note" id="brAutoNote">Auto adjusts between 0.30% and 0.80% based on route complexity and price impact.</div>
+      <div class="br-detail" id="brDetail">
+        <div class="row"><span>Rate</span><span id="brRate">—</span></div>
+        <div class="row"><span>Price impact</span><span id="brImpact">—</span></div>
+        <div class="row"><span>Signatures</span><span id="brSigs">—</span></div>
+        <div class="row"><span>Approval</span><span id="brApprove">—</span></div>
+        <div class="row"><span>Network fee (est.)</span><span id="brFee">—</span></div>
+        <div class="row"><span>Deadline</span><span id="brDead">20 minutes from Swap</span></div>
+      </div>
+      <button type="button" class="br-rtog" id="brRouteToggle" hidden aria-expanded="false">Show route ▾</button>
+      <div class="br-rbody" id="brRouteBody" hidden></div>
       </div>
       <p class="px-lead" id="brWhy">Enter an amount. This quotes a mint and a swap, and keeps the larger one. The swap uses StrategySwap when that quote is higher, and PulseX when it is not.</p>
+      <p class="br-fresh" id="brFresh"></p>
       <button class="action wide" id="brBtn" type="button" disabled>Connect wallet</button>
       <div class="br-wait" id="brWait" hidden role="status"><i class="psdots" aria-hidden="true"><span></span><span></span><span></span></i><span id="brWaitText">Waiting for the transaction to mine</span></div>
       <div class="status" id="brStatus"></div>
@@ -2393,7 +2417,7 @@ var TIPS={
   combined:"Combined APR: the layers added together for the selected window. Simple yearly rate, not compounded. Counted in PLS (or HEX) units, so price moves are not included.",
   tooNew:"This vault is under 14 days old. A few days of fees turned into a yearly rate gives silly numbers, so the vault floor waits until it has 14 days of history.",
   younger:"The vault is younger than this window, so there is no number for it yet.",
-  fees:"Fees are read from each vault contract. Core vaults: minting costs 4.5% over backing, 4% stays in the vault for all holders and 0.5% goes to the protocol; redeeming leaves 0.5% in the vault. Launcher vaults: 4.5% over backing, 3.5% stays in the vault, 0.5% to the protocol and 0.5% to the vault creator; redeeming leaves 0.5%. A launcher backed by PLSstr stacks both: the PLSstr mint you paid earlier plus the launcher mint, and both exits. A mint plus a redeem is about a 5% round trip. Tokens you bought on the market or got by transfer paid no mint fee here.",
+  fees:"Fees are read from each vault contract. Treasury vaults: minting costs 4.5% over backing, 4% stays in the vault for all holders and 0.5% goes to the protocol; redeeming leaves 0.5% in the vault. Launcher vaults: 4.5% over backing, 3.5% stays in the vault, 0.5% to the protocol and 0.5% to the vault creator; redeeming leaves 0.5%. A launcher backed by PLSstr stacks both: the PLSstr mint you paid earlier plus the launcher mint, and both exits. A mint plus a redeem is about a 5% round trip. Tokens you bought on the market or got by transfer paid no mint fee here.",
   upDown:"You can be up in PLS (or HEX) and still down in vault units. The ~5% round-trip fee is counted in vault units, and only vault floor growth pays it back there. But the backing itself (vPLS, HTT, PLSstr) keeps earning, and that can carry you into profit in PLS or HEX without the vault growing at all. Vaults backed by assets that don't earn need the floor itself to grow about 5% to break even.",
   status:"Status: what you'd get back if you redeemed now (after the 0.5% exit fee) vs what you put in, both in PLS (or HEX, or the backing asset for vaults whose backing doesn't earn). In profit above +0.25%, break-even within 0.25%, under water below -0.25%.",
   breakeven:"Needs +X%: how much more your position has to grow to cover the gap. No date is given, because how much the vault gets used, and so how fast the floor rises, can't be predicted.",
@@ -2649,7 +2673,7 @@ const LAUNCHER_PATH  = "/launcher";
 const PROTOCOL_FEE   = "0x3E5a5764EBd24d8142638366d4c5674D86c2EC64";
 const LAUNCH_FEE     = 10_000n * 10n**18n; // 10,000 PLS — must match factory.LAUNCH_FEE
 /* Paste after Remix deploy of contracts/LPFeeShare.sol. Same address as vaults. Ownerless. */
-const LP_FEE_SHARE = "0x0f177F0E881FB3237CA4Cf90fB9B71389B503fAD";
+const LP_FEE_SHARE = "0xEfF4a05F7eB5b3cb19F48B4F2D0D2704fC38AD2f";
 const LOGO = "data:image/webp;base64,UklGRlYMAABXRUJQVlA4WAoAAAAQAAAAcQAAcQAAQUxQSH4FAAAB8Ebbumnbtm3l7yulTtu2bdu2bdu2PbuG5pzLtm3btjnsVsr35YWO1mop7X9ETAB6HJumaWJs4vib2Ew4/n/TNE2MTdMoShYUKgUJDrrr0edeHpn6ytSRkSlTJk+eNHnSpJHhweGBF194aeDlgYGXXnzhuedeHBganjR5ZGTopedeHJ40+MJDm0GKCTh4Oov89trQQiQu8Ukuzqn9izmtCYU0OHl+dhZo/PcOiEWILvsRJhaZ892IUkLAETl5IfzeGqIFCJqPMbNMT7wMJShOoLPUzJ+vCmmdaPNlWjE03gptXcQF2ViQ/2pVkZZpWO5rTAXReD9iyyIu6GQvKfNX60lolepKX2Ji0cnvQ2xVwEVMLDv77zYRbZFghR/TCmPiI2hTwNU0lu7+r00grVFZ9WdeHjMHEFrT4G4ay3f713YILQnY6A9eA2ZO05aI4gkm1tBszp6IrVDZ6t+eq8DEN0WVVmCQmXX0vHhfaAtUtpntXgkaP6rSgohXmVlN89MRehax13T3ivC7ywXpWXwDE+vpZlcj9ihi/1nmFWHmT9cQ7Ynoku9mYlUT70PoieIYT6yr+Z/XF+2FNF9irgwzX0YvIk51Z22d83eGdk11ua/TqkPjmxGlWxFXMHl93Kbvg9glldV+yMwKd/iWplsBNzGzxp7nHYrYFZE1f+N1YubHllLphuJ+GiudeTJCF1Q2+ju9VsavL6VdiBhiZrWdl6KZUMSu//SKmf9gNdUJSIhvZIf19g5vQ5xAwCHzs1WM2X6/AXR8Gj/CxKonPjSBgBM9s+5u/9xEdBwSlvwaa8fMlxHG0eASM9beOX0LCWOorvot5urROA2NjBZxrSfvAz5zP8RRFOv+wjP7YIdvjzrGXeywH3pecBgCAJV1/+LWF5j4iaAAAp6lsU8aT0ZAwLb/du8f31tBJWIqM/um2XVosPRXPfWPjr8HsZEpzP0j+6NoAnacSe8Xzn9thQDFZFq/MA5DAZXNZpr3B7fpm4gCULzE1B8Sn4BilK3+adYPsv9p49EQ9Xl2+oAn3o2IUQO2/5Nb/bL/fD0Jo6HB0577we1oMGaQDf5Or53xZyupjIWAh2m1y7waAeMUWfVnbnXL/N4KKuNBwNXMdUv5DASMW2W1HzDXLPGLy6mMDw2uYPZ6ec7nIWKCqit9h7lemV9YSnUiiDjHvFpu6SgETFhkia/QapX5Xii6GHAKc6XcFuzaHdGlP8NUp8SpquhqxOkpV8ls+k6I3dGw9MeYapT4nAR0OeKYeeb1Mf/DphK7JUE+zlwh3oOIrgccsti9NsbfrSzSPQjexlybxNsQ0EPFLgvM65L5o9VFeiEaJjHVJdnlCOhpxK4zzGqS+LWVVHuDGKcyVcRt0VmI6HHATv80r4fxyyFIrxAxTKvJyQjouWDDf9BrYfxEELRQcR9TJTx39oW2Qjb8k+c6JL45qrQBAXcwVcHy3L0Q0UrVVX7IVIPE14eIlja4nrkCbjN2QmtUl/ueW3mZLyKitQHn0Ytzn74RtD2Cpb9KKy3xASharDjZk5eV/dcbSKtEl/80O2UlvxMRrY44Y2H2kjK/s3rQdmlc6hNMJVm6CA1aHnHMIvdyjF9tVNomig/QCspHQdF6xe6L3UtJ/HAQFKjyFqZCzBYdjFBCwK6z3MrIfIMEKUEihpiKME7fCQFFRuw227J7+xJHEFBokJdopHfVxp1zzpZHtZwt89+biJaiWOMzCxcu6qSUzXJKqdPppJRyStnM3ZzdtdlXQVGsYKWTTj3t7HPPu/Diiy8899zzzjnnnPPPO/+C88696NLL/v+qq6+66tobbrnl1ltuuPnmW+65944777jl+sv3h6BgQZmCojXG2Iw/Nk1seh3Ra1ZQOCCyBgAAsCYAnQEqcgByAD55MpRGpKMiIS4WTVCQDwlAGjackamVxb/AbH1h67gbcp7yr6AHS+XRX4IaHr2yzUWCHBM+HpHV+kvs5aEPpr2Av1i/6XrR+bN7Ev66qZqDxV456u+/Df4x24Ub1YPiitzhHvoyDLaHx4X1lHSPVuLcWfU6CNU9KGKlDnUrrD5LxnD0pyuDKw3++w+h16pAmta5fXiW65IlGt+viHmIMrFzhT1TFb0L4e2r8Mf/pAi4qRhyLMc1LJ55rj7V/oUrrW+VjClM2SG7Dt7FcRJyWHPysSywDfakz0MbkdLcGioyAQ6JHFrpDMDAvDa4z7leNuzNqXMI9VMQYq+mMf5B7bZvn60FnGyOXA8NtrlRq4QUMSHaSUgWXJDeWB+qQKj5zJ9GAvSN4SdvXOlLn4FBv/ojpDoAAP78+Hn/gOalQSNzmnL47//OM9qQHdVK+yfb6dOz2AAbgrKNGurfjDMIrc9ezTDNw1HOsaiLBbL11lXYG4eF1S0FIAgUj5KXHU8/82VROzt33ePUtqnotCvossfn9Jac8zW3BbZ94UlYAFjIJxdoC3zYe81xH8vFJ8mx4Z7LnLAqO6/z7/9xPo5uIrM1tyuN24aFpqSSsxYXJf5BOJK79X+ZAw/OZfHPjqWIRfEM7ApZ3p1bMqK8xOAWDg9z/7YtEd32qG+2J/+HTZqYQ9+cl5m/sC7Gv9M7B8Dy91Wavk/SB/RGqf4xAnP1ZH9qY55yejE1dMl96uI7qKftP0tVnwfZoOaXbf/5rTKEVcubxe8J/qqQ/6/2wlIj0rN/wyNO9QAn3xq43OSuwNoXia8W/i71odWd43dmm0SeG3AKn8NAWKAqg6s/n/sqcpHE41LRLXOi10SoXPfhdxpesfEj37WGd6zSTPQDDmkJSL2KXi017eesgnbPNMvBq6vACk4Yu7I9WwQon/LP30UI68R7uqJ7gNkLPZMdPlkHXOUPXHY+e5jyeFnbonPaWbF05Aul2RartD7xtSwt0yOi6O2djbB+biuQ5A1TGDZ6xL908cVYwPUernLVyrtbnQlw70GklkG0EXWvSJ9OHj1nu2N1BXJppNrdfjDm5v3JYoNJuZ1LAAgmw/HRKsmBoqlbmQ++BEx9gvWthtIOY84LIvIrIjkAShkirruqNZRPRd885Avk7wg6IbFf+jy2KGH2tP4ksZieYTfDxpLoOcryHnUtMWf2syc6dUYFmNyev6UeFdiHX3mB3f2bBWT1NsVhZ10Xaj9UKaOo5vNhFzbA77IS+Qwty9X6DRSQclJiSAxCrxrvGsaMePon4+N8ZNFde/l9PJ5XuuEEV9M2aogdQiaVMcoNgwYcvq7VYJ2rZLGqUwR6QJR9BAOUdQW0rwb+eSEYSfqcXdAzBWHwCAfNasH6CYZs4h0WzWsGP3JtLnQ2ef5xtPutRkqumI4FeBq13SU0vapN5aYv0EsZgOuy0yANfEaxYyT9pvaOWvMG2D0uILNSLS0hOqBDCNp2FmVnkhbegkKOHpXVbjM73YaDG1C3q95To7JLEmWHJh74rXmCrpihmDk3rAWRSaP0w7YiOaHWbK4mCrY2Dikj5+Dh3Eu03a2WpwZPHY7Gs7GHN3iPW5li8n5uAgmu5R+TANQB7HvuajB3hgn2bjNZ6mtrojj7JqqcWaKe6IH8Kz3MlvtcTDQUes6zXJ8Xy6ef8lb9WUiPKPy/N8Yo+nH0QUff/I9zt/0KRSLC8UmZpDAdIPYXtjTnvwTfDjlT+v3HeZY3RHZIpdVEUSgeAdyS7yNO1L/Eub0FZyQrZFgDOkDxU/nWGLzEokxWIxfhdo5hO5P8eiQChhP3hB1FXYn7rkq65lowwnI8RLiSqJw8ZiOrSRipNOKuQos7Ukfnp7dU7jirgX1DNapflDRKu4iAK93c9rfXGyQsnAEbWFmC6i54r83MaF+C/a7x4/6wlR2ttC1buVdKDDY+2EbtaGDBE5vEs3DBXBFGXesnsgntxjbDNXfOxCAeC3x1u21lQd1RL01UmY3BQtcV1yurdSKQ3QBX1DmpwygRr05ZrtKvVexV2F1/Qu2rN2NIYtjuN/rSDVKb1b7Ocub+rwxHI18pOykJDAdE89FTngi3LknYgFgJT73TAH2MLxww1MHeieTQWC8XR6sYyP/QC5XK64992YfUWDvsOUvH4p5gIDw5248WPbeZTpJe1OjYGghvt/+BGgJr2Amajbz9fo85UtK3gwrU+kAnDW7lRn/aOiLAxjHWtTaf9MWJXQ8HAq5DeBmxy7AOs/3YAAAAAA==";
 
 const CHAIN = {
@@ -2776,6 +2800,7 @@ const FEE_SHARE_ABI = [
   "function boostOf(address,address) view returns (uint256)",
   "function pools(address) view returns (address rewardToken, uint256 rewardRate, uint256 periodFinish, uint256 lastUpdateTime, uint256 rewardPerTokenStored, uint256 totalEligible, uint256 queued, address vault, address funder)",
   "function position(address,address) view returns (uint256 lpLive, uint256 lpStored, uint256 joinedAt, uint256 eligibleAt, bool qualified, uint256 pending, uint256 qualifyLeft)",
+  "function users(address,address) view returns (uint256 lp, uint256 joinedAt, uint256 rewardPerTokenPaid, uint256 rewards, bool qualified, uint256 weight)",
   "function checkpoint(address)",
   "function claim(address)",
   "function deposit(address,uint256)",
@@ -2860,7 +2885,14 @@ async function psSettleAfterTx(){
     refresh().then(function(){ try{ if(typeof hhPaintMe==="function") hhPaintMe(); }catch(_){} try{ if(typeof paintPx==="function") paintPx(); }catch(_){} }).catch(function(){});
   }, 4500);
 }
-const PS_SPENDERS = [FACTORY_ADDR, LP_FEE_SHARE, PULSEX_V2_ROUTER, "0x165C3410fC91EF562C50559f7d2289fEbed552d9", "0x1F082785Ca889388Ce523BF3de6781E40b99B060", "0x0d5d61FDDf84feFAB26f98164D8009022d740206", "0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8"].map(function(a){ return String(a||"").toLowerCase(); }).filter(function(a,i,arr){ return /^0x[0-9a-f]{40}$/.test(a) && arr.indexOf(a)===i; });
+const PS_SWAP_ROUTER_V2 = "0xdC7Fd46d0C2CBC41D089476264b95508E7E528c8"; // deployed PulseStrategySwapRouterV2. Empty keeps live v1 encoding.
+const PS_SPENDERS = [FACTORY_ADDR, LP_FEE_SHARE, PULSEX_V2_ROUTER, "0x165C3410fC91EF562C50559f7d2289fEbed552d9", "0x1F082785Ca889388Ce523BF3de6781E40b99B060", "0x0d5d61FDDf84feFAB26f98164D8009022d740206", "0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8", PS_SWAP_ROUTER_V2].map(function(a){ return String(a||"").toLowerCase(); }).filter(function(a,i,arr){ return /^0x[0-9a-f]{40}$/.test(a) && arr.indexOf(a)===i; });
+function psClearAllow(){
+  try{
+    if(window._lb){ window._lb.payAllow=null; window._lb.payAllowToken=null; window._lb.payAllowSpender=null; }
+    if(window._pxSwap){ window._pxSwap.payAllow=null; window._pxSwap.payAllowToken=null; window._pxSwap.payAllowSpender=null; }
+  }catch(_){}
+}
 async function psApprove(token, spender, needed){
   const sp = String(spender||"").toLowerCase();
   if(PS_SPENDERS.indexOf(sp)===-1) throw new Error("Refusing approve: spender is not allowlisted");
@@ -2872,7 +2904,9 @@ async function psApprove(token, spender, needed){
   if(allow >= need) return null;
   await psHandoff("Approve in your wallet. If you switched apps, come back to this page first.");
   const amt = psUnlimitedOn() ? ethers.MaxUint256 : need;
-  return erc.approve(spender, amt);
+  const tx = await erc.approve(spender, amt);
+  psClearAllow();
+  return tx;
 }
 function psKnownAllow(token, spender){
   const tok=String(token||"").toLowerCase();
@@ -2884,7 +2918,7 @@ function psKnownAllow(token, spender){
   const now=Date.now();
   for(let i=0;i<list.length;i++){
     const s=list[i];
-    if(!s || s.payAllow==null || !s.quotedAt || now-s.quotedAt>45000) continue;
+    if(!s || s.payAllow==null || !s.quotedAt || now-s.quotedAt>15000) continue;
     if(String(s.payAllowToken||"").toLowerCase()===tok && String(s.payAllowSpender||"").toLowerCase()===sp){
       try{ return BigInt(s.payAllow); }catch(_){ return null; }
     }
@@ -4222,7 +4256,7 @@ function tickEpoch(){
 }
 setInterval(()=>{ if(!document.hidden) tickEpoch(); },1000);
 /* 30s instead of 15s: blocks are ~10s and every tx already triggers its own refresh */
-setInterval(()=>{ if(!document.hidden) refresh(true); }, 30000);
+setInterval(()=>{ if(!document.hidden) refresh(true); }, 15000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) refresh(true); });
 
 function paintInBal(){
@@ -4524,19 +4558,23 @@ async function paintLpFee(){
       if(dep) dep.style.display="none";
       return;
     }
-    const [pos, pool, isBlocked] = await Promise.all([c.position(pair, account), c.pools(pair), c.blocked(pair, account)]);
+    const [pos, pool, isBlocked, usr] = await Promise.all([c.position(pair, account), c.pools(pair), c.blocked(pair, account), c.users(pair, account).catch(()=>null)]);
     if(gen!==lpFeeGen) return;
     const lpLive=pos.lpLive, lpStored=pos.lpStored, joined=pos.joinedAt, qual=pos.qualified;
     const pending=pos.pending, left=pos.qualifyLeft;
     const tot=pool.totalEligible;
     const bx=holdBoost(joined);
-    const w=(qual && lpStored>0n)? lpStored*BigInt(bx||0):0n;
+    const storedW=(usr && usr.weight!=null)? BigInt(usr.weight) : ((qual && lpStored>0n)? lpStored*BigInt(bx||0):0n);
+    const targetW=(qual && lpStored>0n)? lpStored*BigInt(bx||0):0n;
+    const boostReady=!!(qual && bx>0 && lpStored>0n && storedW < targetW);
+    const w=qual? storedW : 0n;
     const share=(qual && tot>0n && w>0n)?sharePct(w, tot):"0";
     const pendingTxt=usdJoin(fmt(pending, cur.aDec, 6)+" "+asset, asset, Number(ethers.formatUnits(pending, cur.aDec)));
+    const addSignificant=lpLive>lpStored && lpStored>0n && (lpLive-lpStored)*10000n >= lpStored*100n;
     let clock="Not started";
     if(joined>0n && !qual) clock=fmtDays(left)+" left of 30";
-    if(qual) clock="Eligible · "+bx+"× hold boost"+(bx<6?(" · next × at "+((bx+1)*30)+"d"):" · max");
-    if(joined>0n && !qual && left===0n) clock="30 days reached — sync to qualify at 1×";
+    if(qual) clock="Eligible · "+(boostReady ? ("boost ready: "+bx+"× — sync to apply") : (bx+"× hold boost"+(bx<6?(" · next × at "+((bx+1)*30)+"d"):" · max")));
+    if(joined>0n && !qual && left===0n) clock="30 days reached — tap Qualify now to start earning immediately";
     if(lpStored>0n && lpLive<lpStored) clock="Out of position — removing LP resets clock and boost";
     let dust=false;
     try{
@@ -4557,8 +4595,10 @@ async function paintLpFee(){
     if(!isBlocked && !dust){
       if(lpLive>0n && joined===0n){ show=true; label="Start 30-day clock"; fn=()=>execLpFee("checkpoint"); }
       else if(lpLive>0n && lpLive<lpStored){ show=true; label="Sync — removing LP resets the clock"; fn=()=>execLpFee("checkpoint"); }
-      else if(lpLive>lpStored && lpStored>0n){ show=true; label="Sync added LP"; fn=()=>execLpFee("checkpoint"); }
-      else if(!qual && joined>0n && left===0n && lpLive>0n){ show=true; label="Qualify for rewards"; fn=()=>execLpFee("checkpoint"); }
+      else if(addSignificant){ show=true; label="Sync added LP"; fn=()=>execLpFee("checkpoint"); }
+      else if(!qual && joined>0n && left===0n && lpLive>0n){ show=true; label="Qualify for rewards (1×)"; fn=()=>execLpFee("checkpoint"); }
+      else if(boostReady && pending>0n && lpLive>=lpStored && lpLive>0n){ show=true; label="Claim "+pendingTxt+" & sync "+bx+"×"; fn=()=>execLpFee("claim"); }
+      else if(boostReady && lpLive>=lpStored && lpLive>0n){ show=true; label="Sync to "+bx+"× boost"; fn=()=>execLpFee("checkpoint"); }
       else if(qual && pending>0n && lpLive>=lpStored && lpLive>0n){ show=true; label="Claim "+pendingTxt; fn=()=>execLpFee("claim"); }
     }
     if(btn){
@@ -4585,9 +4625,9 @@ async function execLpFee(kind){
   try{
     const c=new ethers.Contract(LP_FEE_SHARE, FEE_SHARE_ABI, signer);
     setLpFeeStatus(kind==="claim"?"Claiming…":kind==="register"?"Enrolling this pair…":"Updating your LP clock…");
-    const tx=kind==="claim"? await c.claim(pair,{gasLimit:3_500_000n})
+    const tx=kind==="claim"? await c.claim(pair,{gasLimit:4_200_000n})
       : kind==="register"? await c.register(cur.cfg.vault, pair,{gasLimit:300_000n})
-      : await c.checkpoint(pair,{gasLimit:3_500_000n});
+      : await c.checkpoint(pair,{gasLimit:4_200_000n});
     await tx.wait();
     setLpFeeStatus(kind==="claim"?"Claimed.":kind==="register"?"This pair can earn LP rewards. Deposit "+cur.cfg.assetSym+" when you want.":"Clock updated.","ok");
     await paintLpFee();
@@ -4659,7 +4699,7 @@ async function execLpFeeDeposit(){
     }
     setLpFeeStatus("Depositing…");
     const c=new ethers.Contract(LP_FEE_SHARE, FEE_SHARE_ABI, signer);
-    const tx=await c.deposit(pair, amt, {gasLimit: 3_500_000n});
+    const tx=await c.deposit(pair, amt, {gasLimit: 4_200_000n});
     await tx.wait();
     $("lpFeeAmt").value="";
     if(typeof paintLpFeeUsd==="function") paintLpFeeUsd();
@@ -4692,7 +4732,7 @@ async function maybeLpFeeAfter(kind){
     if(await c.blocked(pair, account)) return "ok";
     const before=await c.position(pair, account);
     await psHandoff("Switch back, then confirm the reward clock.");
-    const tx=await c.checkpoint(pair, {gasLimit:3_500_000n});
+    const tx=await c.checkpoint(pair, {gasLimit:4_200_000n});
     await tx.wait();
     const after=await c.position(pair, account);
     if(before.joinedAt===0n && after.joinedAt>0n) return "clock-start";
@@ -5097,15 +5137,14 @@ function PSEngine(cfg){
     {name: "PulseX v1", factory: "0x1715a3e4a142d8b698131108995174f37aeba10d", fee: 29},
     {name: "PulseX v2", factory: "0x29ea7545def87022badc76323f373ea1e707c523", fee: 29},
     {name: "9inch v2", factory: "0x5b9f077a77db37f3be0a5b5d31baeff4bc5c0bd7", fee: 29},
-    {name: "9mm v2", factory: "0x3a0fa7884dd93f3cd234bbe2a0958ef04b05e13b", fee: 25},
-    {name: "Uniswap v2 (PulseChain)", factory: "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f", fee: 30}
+    {name: "9mm v2", factory: "0x3a0fa7884dd93f3cd234bbe2a0958ef04b05e13b", fee: 25}
   ];
   var V3 = [
     {name: "9mm v3", factory: "0xe50dbdc88e87a2c92984d794bcf3d1d76f619c68", style: 0, fees: [100, 500, 2500, 10000, 20000]},
     {name: "9inch v3", factory: "0xcfd33c867c9f031aadff7939cb8086ee5ae88c41", style: 0, fees: [100, 500, 2500, 10000, 20000]},
     {name: "Liberty v3", factory: "0x796fcbdc956b85797efe21145aa97599b7fb36a6", style: 0, fees: [100, 500, 2500, 10000]},
-    {name: "Uniswap v3 (PulseChain)", factory: "0x1f98431c8ad98523631ae4a59f267346ea31f984", style: 0, fees: [100, 500, 3000, 10000]},
-    {name: "SwitchX", factory: "0xef72cbccf4a807dfa1fbecd61ddb488ff8a05fa3", style: 1, fees: []},
+    {name: "Removed (Uniswap v3)", factory: "0x0000000000000000000000000000000000000000", style: 0, fees: []},
+    {name: "Removed (SwitchX)", factory: "0x0000000000000000000000000000000000000000", style: 0, fees: []},
     {name: "pDex v3", factory: "0x271fd3bdbd6e56c16c8b32b9a72d635191c9eccf", style: 0, fees: [2500, 10000, 20000, 30000]}
   ];
   var CONNECTORS = [WPLS,
@@ -5121,7 +5160,7 @@ function PSEngine(cfg){
     "0xd6c31ba0754c4383a41c0e9df042c62b5e918f6d"];
   /* gas per router step, calibrated on a PulseChain fork (blocks 28,167,922 and 28,168,127).
      Large 23–24 step DAGs used 4.2–6.8M gas; earlier constants were ~0.4–0.6× that. */
-  var GAS = {base: 90000, nativeIn: 25000, nativeOut: 35000, v2: 120000, v3: 200000, algebra: 1300000, stable: 170000, phux: 220000, approve: 47000};
+  var GAS = {base: 90000, nativeIn: 25000, nativeOut: 35000, v2: 120000, v3: 200000, algebra: 1300000, stable: 170000, phux: 220000, vault: 160000, stake: 180000, approve: 47000};
   /* Fee-on-transfer ("tax") tokens are NOT supported. Every token the fork scan (bench/taxscan.js) found taxed is listed here and is kept out of
      every route: no pool that holds one is used, it is never a connector, and quoting to or from one is refused.
      The router still checks the minimum on the recipient's balance change; no tax handling beyond that. */
@@ -5187,12 +5226,8 @@ function PSEngine(cfg){
     return [].concat.apply([], res);
   }
   async function simulate(steps, tokenIn, amountIn, tokenOut){
-    var q = steps.map(function(s){ return encQ(s.q); }).join("");
-    var tQ = hx(steps.length) + q, tB = hx(steps.length) + steps.map(function(s){ return hx(s.bps); }).join("");
-    var data = "0xf6025ab0" + hx(160) + hx(160 + tQ.length / 2) + ad(tokenIn) + hx(amountIn) + ad(tokenOut) + tQ + tB;
-    var r = await lensCall(data), w = wordsOf(r), n = Number(bi(w[2])), outs = [];
-    for(var i = 0; i < n; i++) outs.push(bi(w[3 + i]));
-    return {out: bi(w[0]), outs: outs};
+    if(steps.some(function(s){ return s.q && (s.q.kind === 4 || s.q.kind === 5); })) return simulateMixed(steps, tokenIn, amountIn, tokenOut);
+    return lensSimulate(steps, tokenIn, amountIn, tokenOut);
   }
 
   /* ---------- pools ---------- */
@@ -5241,15 +5276,14 @@ function PSEngine(cfg){
     return out;
   }
   async function refreshReserves(pools){
-    var need = pools.filter(function(p){ return p.kind === "v2" || p.kind === "v3"; });
+    var need = pools.filter(function(p){ return (p.kind === "v2" || p.kind === "v3") && p.venue !== 4 && p.venue !== 19 && p.venue !== 20; });
     if(!need.length) return pools;
     var calls = [], meta = [];
     need.forEach(function(p){
       if(p.kind === "v2"){
         calls.push({to: p.pool, data: "0x0902f1ac"}); meta.push({p: p, k: "v2"});
       }else{
-        var algebra = p.venue === 20;
-        calls.push({to: p.pool, data: algebra ? "0xe76c01e4" : "0x3850c7bd"}); meta.push({p: p, k: "slot"});
+        calls.push({to: p.pool, data: "0x3850c7bd"}); meta.push({p: p, k: "slot"});
         calls.push({to: p.pool, data: "0x1a686502"}); meta.push({p: p, k: "liq"});
         calls.push({to: p.t0, data: "0x70a08231" + ad(p.pool)}); meta.push({p: p, k: "r0"});
         calls.push({to: p.t1, data: "0x70a08231" + ad(p.pool)}); meta.push({p: p, k: "r1"});
@@ -5307,31 +5341,71 @@ function PSEngine(cfg){
       cachePut(idKey, base.map(serId));
       cachePut(resKey, base.map(serRes));
     }
-    var anch = [a, b].filter(function(t, i, s){ return s.indexOf(t) === i && conn.indexOf(t) < 0; });
+    var extraAnch = [a, b];
+    if(cfg.vaults && typeof TREASURY !== "undefined"){
+      TREASURY.forEach(function(v){
+        if((a === v.vault || b === v.vault) && extraAnch.indexOf(v.asset) < 0) extraAnch.push(v.asset);
+        if((a === v.asset || b === v.asset) && extraAnch.indexOf(v.vault) < 0) extraAnch.push(v.vault);
+      });
+    }
+    var anch = extraAnch.filter(function(t, i, s){ return s.indexOf(t) === i && conn.indexOf(t) < 0; });
     var mine = [];
     if(anch.length){
-      var aKey = ID_KEY + "a." + anch.slice().sort().join("_");
-      var aRes = RES_KEY + "a." + anch.slice().sort().join("_");
-      mine = cacheGet(aKey, ID_TTL);
-      if(mine){
-        mine = mine.map(deserId);
-        var aFresh = fresh ? null : cacheGet(aRes, RES_TTL);
-        if(aFresh) applyRes(mine, aFresh);
-        else {
-          mine.forEach(function(p){ p.kind = p.venue < 16 ? "v2" : "v3"; });
-          await refreshReserves(mine);
-          cachePut(aRes, mine.map(serRes));
+      var _aIF = (typeof window !== "undefined") ? (window._psAnchInFlight = window._psAnchInFlight || {}) : {};
+      var needRes = [], needDisc = [];
+      anch.forEach(function(tok){
+        var tk = ID_KEY + "at." + tok, tr = RES_KEY + "at." + tok;
+        var ids = cacheGet(tk, ID_TTL);
+        if(ids){
+          var list = ids.map(deserId);
+          var rf = fresh ? null : cacheGet(tr, RES_TTL);
+          if(rf){ applyRes(list, rf); mine = mine.concat(list); }
+          else { needRes.push({tok: tok, key: tr, list: list}); }
+        }else{
+          needDisc.push(tok);
         }
-      }else{
-        mine = decDiscover(await lensCall(encDiscover(anch.concat(conn), anch.length)));
-        cachePut(aKey, mine.map(serId));
-        cachePut(aRes, mine.map(serRes));
+      });
+      if(needRes.length){
+        var rPool = [];
+        needRes.forEach(function(x){ x.list.forEach(function(p){ p.kind = p.venue < 16 ? "v2" : "v3"; rPool.push(p); }); });
+        var rKey = "r:" + needRes.map(function(x){ return x.tok; }).sort().join("_");
+        var rp = _aIF[rKey];
+        if(!rp){
+          rp = refreshReserves(rPool).then(function(){
+            needRes.forEach(function(x){ cachePut(x.key, x.list.map(serRes)); });
+            delete _aIF[rKey];
+            return rPool;
+          }).catch(function(e){ delete _aIF[rKey]; throw e; });
+          _aIF[rKey] = rp;
+        }
+        await rp;
+        needRes.forEach(function(x){ mine = mine.concat(x.list); });
+      }
+      if(needDisc.length){
+        var dSorted = needDisc.slice().sort();
+        var dKey = "d:" + dSorted.join("_");
+        var dp = _aIF[dKey];
+        if(!dp){
+          dp = lensCall(encDiscover(dSorted.concat(conn), dSorted.length)).then(function(raw){
+            var disc = decDiscover(raw);
+            dSorted.forEach(function(tok){
+              var sub = disc.filter(function(p){ return p.t0 === tok || p.t1 === tok; });
+              cachePut(ID_KEY + "at." + tok, sub.map(serId));
+              cachePut(RES_KEY + "at." + tok, sub.map(serRes));
+            });
+            delete _aIF[dKey];
+            return disc;
+          }).catch(function(e){ delete _aIF[dKey]; throw e; });
+          _aIF[dKey] = dp;
+        }
+        var discPools = await dp;
+        mine = mine.concat(discPools);
       }
     }
     var seen = {}, pools = [];
     base.concat(mine).forEach(function(p){ if(!seen[p.pool]){ seen[p.pool] = 1; pools.push(p); } });
     pools.forEach(function(p){ p.kind = p.venue < 16 ? "v2" : "v3"; });
-    var set = {}; [a, b].concat(conn).forEach(function(t){ set[t] = 1; });
+    var set = {}; extraAnch.concat(conn).forEach(function(t){ set[t] = 1; });
     // stable pool and PHUX pools (no discovery call needed)
     var st = Object.keys(STABLE.idx);
     for(var i = 0; i < st.length; i++) for(var j = i + 1; j < st.length; j++) if(set[st[i]] && set[st[j]])
@@ -5426,6 +5500,30 @@ function PSEngine(cfg){
     var v = tw > 0 ? tu / tw : null;
     return (v > 0 && isFinite(v)) ? v : null;
   }
+  function seedVaultPrices(pools, price){
+    var depth = price._depth || (price._depth = {});
+    var pass, i;
+    for(pass = 0; pass < 3; pass++){
+      for(i = 0; i < (pools || []).length; i++){
+        var p = pools[i];
+        if(p.kind === "stake"){
+          var rate = Number(p.rate || 0);
+          if(!(rate > 0) || price[WPLS] == null) continue;
+          var other = p.t0 === WPLS ? p.t1 : (p.t1 === WPLS ? p.t0 : "");
+          if(!other || depth[other] != null) continue;
+          price[other] = (rate / 1e18) * price[WPLS];
+          depth[other] = rate;
+          continue;
+        }
+        if(p.kind !== "vault") continue;
+        var supply = Number(p.supply || 0), bal = Number(p.vaultBal || 0);
+        if(!(supply > 0) || !(bal > 0) || price[p.asset] == null) continue;
+        if(depth[p.vault] != null) continue;
+        price[p.vault] = (bal / supply) * price[p.asset];
+        depth[p.vault] = bal * price[p.asset];
+      }
+    }
+  }
   function priceMap(pools){
     var price = {}; price[WPLS] = 1;
     var depth = {}; depth[WPLS] = Infinity;
@@ -5453,7 +5551,9 @@ function PSEngine(cfg){
   var GRID = [1 / 128, 1 / 32, 1 / 8, 1 / 4, 3 / 8, 1 / 2, 3 / 4, 1, 1.25];
   function edgeQ(e, amt){
     var p = e.p, q = {tIn: e.tIn, tOut: e.tOut, amt: amt, pool: p.pool};
-    if(p.kind === "v2"){ q.kind = 0; q.feeBps = V2[p.venue].fee; }
+    if(p.kind === "vault"){ q.kind = 4; }
+    else if(p.kind === "stake"){ q.kind = 5; }
+    else if(p.kind === "v2"){ q.kind = 0; q.feeBps = V2[p.venue].fee; }
     else if(p.kind === "v3"){ q.kind = 1; }
     else if(p.kind === "stable"){ q.kind = 2; q.i = STABLE.idx[e.tIn]; q.j = STABLE.idx[e.tOut]; }
     else { q.kind = 3; q.poolId = p.poolId; q.pool = "0x0000000000000000000000000000000000000000"; }
@@ -5464,8 +5564,123 @@ function PSEngine(cfg){
     var p = e.p, inIs0 = e.tIn === p.t0, rIn = Number(inIs0 ? p.r0 : p.r1), rOut = Number(inIs0 ? p.r1 : p.r0);
     var f = x * (10000 - V2[p.venue].fee); return f * rOut / (rIn * 10000 + f);
   }
+
+  var TREASURY = [
+    {id:0, name:"PLSstr", vault:"0x71ff5c9c9938e39e819246ef939ffb5fd228922d", asset:"0x79bb3a0ee435f957ce4f54ee8c3cfadc7278da0c"},
+    {id:1, name:"HEXstr-3000", vault:"0xd992b901474715accb07c5e933edb8992715b4c2", asset:"0xe9e1340a2b31d5d2a2db28fb854a794e106b430a"},
+    {id:2, name:"HEXstr-4000", vault:"0x26e1c36f8fcd4ffd6cbf047e91be8e5e8829f61e", asset:"0x3cf372aa6aaa46edc4b8da86294dec0ddeced632"},
+    {id:3, name:"HEXstr-5000", vault:"0xa82d3b19929f412a72b5711d97b302d40b14f4f4", asset:"0xe2d03779147a32064511dd2b9d37f66f3eefad7c"},
+    {id:4, name:"HEXstr-6000", vault:"0x369206c9566f9982ba14fd86897d512b6dbc6602", asset:"0xcdbfaf528c7cea55d0aebdb93c218d6f23b24af3"},
+    {id:5, name:"HEXstr-7000", vault:"0x9dee9ee99228931ae9bf579407ff3608afe231d3", asset:"0x47810bb3ecdc6b080ceb2d39e769f21ff14ab7e9"},
+    {id:6, name:"HEXstr-8000", vault:"0x17aed837086dcbea89f00c783c1e02fa6b650893", asset:"0xa737ea6ff4094fedee5a762ca34116207f34b4c6"}
+  ];
+  var VOUCH = "0x2d7dcc5a1d90d08d484e38a4c99b8394daaf4b9e";
+  function vaultOut(e, x){
+    var p = e.p;
+    if(p.kind === "stake"){
+      if(e.tIn !== WPLS) return 0;
+      var minDepF = Number(p.minDep || (10000 * 1e18));
+      if(minDepF > 0 && x < minDepF) return 0;
+      var rate = Number(p.rate || 0);
+      if(!(rate > 0)) return 0;
+      return x * 1e18 / rate;
+    }
+    if(p.kind !== "vault") return 0;
+    var supply = Number(p.supply || 0), bal = Number(p.vaultBal || 0);
+    if(!(supply > 0) || !(bal > 0)) return 0;
+    if(e.tIn === p.asset && e.tOut === p.vault){
+      var tokens = x * supply * 10000 / (bal * 10450);
+      var cap = Number(p.quota || 0);
+      if(!(cap > 0) || tokens > cap) return 0; // mint reverts over quota; it does not partial-fill
+      return tokens > 0 ? tokens : 0;
+    }
+    if(e.tIn === p.vault && e.tOut === p.asset){
+      var gross = x * bal / supply;
+      var fee = (x + 1e-6 >= supply) ? 0 : gross * 0.005;
+      return gross - fee;
+    }
+    return 0;
+  }
+  async function loadTreasuryEdges(){
+    var calls = [];
+    TREASURY.forEach(function(v){
+      calls.push({to: v.vault, data: "0x18160ddd"});
+      calls.push({to: v.vault, data: "0x0bf6cc08"});
+      calls.push({to: v.vault, data: "0x49d12de4"});
+    });
+    calls.push({to: VOUCH, data: "0x679aefce"});
+    calls.push({to: VOUCH, data: "0x41b3d185"});
+    var raw = await mcTry(calls).catch(function(){ return []; });
+    function word0(hex){ if(!hex || hex === "0x") return 0n; var w = wordsOf(String(hex).replace(/^0x/, "")); return bi(w[0] || "0"); }
+    var out = [];
+    TREASURY.forEach(function(v, i){
+      var supply = word0(raw[i * 3]), bal = word0(raw[i * 3 + 1]), quota = word0(raw[i * 3 + 2]);
+      if(supply <= 0n || bal <= 0n) return;
+      var a = v.asset, b = v.vault;
+      out.push({kind:"vault", pool: b, venue: 50 + v.id, vaultId: v.id, asset: a, vault: b, name: v.name,
+        t0: a < b ? a : b, t1: a < b ? b : a, supply: supply, vaultBal: bal, quota: quota, fee: 0});
+    });
+    var rate = word0(raw[TREASURY.length * 3]);
+    var minDep = word0(raw[TREASURY.length * 3 + 1]);
+    if(rate > 0n) out.push({kind:"stake", pool: VOUCH, venue: 60, t0: WPLS, t1: TREASURY[0].asset, rate: rate, minDep: minDep, fee: 0, name:"Vouch"});
+    return out;
+  }
+  async function lensSimulate(steps, tokenIn, amountIn, tokenOut){
+    var q = steps.map(function(s){ return encQ(s.q); }).join("");
+    var tQ = hx(steps.length) + q, tB = hx(steps.length) + steps.map(function(s){ return hx(s.bps); }).join("");
+    var data = "0xf6025ab0" + hx(160) + hx(160 + tQ.length / 2) + ad(tokenIn) + hx(amountIn) + ad(tokenOut) + tQ + tB;
+    var r = await lensCall(data), w = wordsOf(r), n = Number(bi(w[2])), outs = [];
+    for(var i = 0; i < n; i++) outs.push(bi(w[3 + i]));
+    return {out: bi(w[0]), outs: outs};
+  }
+  async function treasuryExact(s, amt){
+    if(!(amt > 0n)) return 0n;
+    var p = s.e.p;
+    if(p.kind === "stake"){
+      var rate = p.rate > 0n ? p.rate : 0n;
+      var minDep = p.minDep != null ? p.minDep : 0n;
+      if(!(rate > 0n)){
+        var rr = await rpc("eth_call", [{to: VOUCH, data: "0x679aefce"}, "latest"]);
+        rate = bi(wordsOf(String(rr || "0x0").replace(/^0x/, ""))[0] || "0");
+      }
+      if(rate <= 0n) return 0n;
+      if(p.minDep == null){
+        // Vouch deposit() reverts DepositAmountLTMinAmount below minDeposit() (0x41b3d185).
+        var md = await rpc("eth_call", [{to: VOUCH, data: "0x41b3d185"}, "latest"]);
+        minDep = bi(wordsOf(String(md || "0x0").replace(/^0x/, ""))[0] || "0");
+      }
+      if(minDep > 0n && amt < minDep) return 0n;
+      return amt * 1000000000000000000n / rate;
+    }
+    var mint = s.e.tIn === p.asset;
+    var data = (mint ? "0xb3d7f6b9" : "0x4cdad506") + hx(amt);
+    var r = await rpc("eth_call", [{to: p.vault, data: data}, "latest"]);
+    var w = wordsOf(String(r || "0x0").replace(/^0x/, ""));
+    var y = bi(w[0] || "0");
+    if(mint && p.quota != null && y > p.quota) return 0n;
+    return y;
+  }
+  async function simulateMixed(steps, tokenIn, amountIn, tokenOut){
+    var held = {}; held[tokenIn] = amountIn; var outs = [];
+    for(var i = 0; i < steps.length; i++){
+      var s = steps[i], h = held[s.e.tIn] || 0n;
+      var x = s.bps >= 10000 ? h : h * BigInt(s.bps) / 10000n;
+      held[s.e.tIn] = h > x ? h - x : 0n;
+      var y = 0n;
+      if(s.q.kind === 4 || s.q.kind === 5) y = await treasuryExact(s, x);
+      else {
+        var sim = await lensSimulate([{q: s.q, bps: 10000, e: s.e}], s.e.tIn, x, s.e.tOut);
+        y = sim.out || 0n;
+      }
+      held[s.e.tOut] = (held[s.e.tOut] || 0n) + y;
+      outs.push(y);
+    }
+    return {out: held[tokenOut] || 0n, outs: outs};
+  }
+
   function curveOut(e, x){
     if(x <= 0) return 0;
+    if(e.p.kind === "vault" || e.p.kind === "stake") return vaultOut(e, x);
     if(e.p.kind === "v2") return v2out(e, x);
     var xs = e.xs, ys = e.ys, n = xs ? xs.length : 0;
     if(!n) return 0;
@@ -5485,7 +5700,7 @@ function PSEngine(cfg){
     pools.forEach(function(p){
       if(opts.venues && opts.venues.indexOf(p.venue) < 0) return;
       if(TAXED[p.t0] || TAXED[p.t1]) return; // tax tokens are not routed
-      var t = p.kind === "stable" ? Infinity : tvl(p, price);
+      var t = (p.kind === "stable" || p.kind === "vault" || p.kind === "stake") ? Infinity : tvl(p, price);
       if(t < minTvl) return;
       p.tvl = t;
       [[p.t0, p.t1], [p.t1, p.t0]].forEach(function(d){
@@ -5520,6 +5735,7 @@ function PSEngine(cfg){
       byPair[tp[h] + ">" + tp[h + 1]].forEach(function(e){
         var o;
         if(e.p.kind === "v2") o = v2out(e, x);
+        else if(e.p.kind === "vault" || e.p.kind === "stake") o = vaultOut(e, x);
         else if(e.p.kind === "v3"){
           var s = Number(e.p.sqrtP) / 2 ** 96, L = Number(e.p.liq), z = e.tIn === e.p.t0;
           var rIn = z ? L / s : L * s, rOut = z ? L * s : L / s;
@@ -5550,7 +5766,6 @@ function PSEngine(cfg){
             if(banned[e.p.pool + (e.p.poolId || "")] || dirUsed[e.tOut + ">" + e.tIn + "|" + e.p.pool + (e.p.poolId || "")]) continue;
             if(dirUsed["T" + e.tOut + ">" + e.tIn]) continue;
             var owner = dirUsed["P" + e.p.pool + (e.p.poolId || "")]; if(owner && owner !== e.key) continue; // one edge per pool
-            if(e.p.venue === 20) continue; // SwitchX only as a single-step direct route (see SX_SOLO)
             var cur = fin[e.key] || 0, g = curveOut(e, cur + amt) - curveOut(e, cur);
             if(g > bg){ bg = g; be = e; }
           }
@@ -5582,7 +5797,7 @@ function PSEngine(cfg){
     var g = GAS.base + (nativeIn ? GAS.nativeIn : 0) + (nativeOut ? GAS.nativeOut : 0);
     edges.forEach(function(u){
       var p = u.e.p;
-      g += p.kind === "v2" ? GAS.v2 : p.kind === "stable" ? GAS.stable : p.kind === "phux" ? GAS.phux : (p.venue === 20 ? GAS.algebra : GAS.v3);
+      g += p.kind === "v2" ? GAS.v2 : p.kind === "vault" ? GAS.vault : p.kind === "stake" ? GAS.stake : p.kind === "stable" ? GAS.stable : p.kind === "phux" ? GAS.phux : GAS.v3;
     });
     return g;
   }
@@ -5607,7 +5822,9 @@ function PSEngine(cfg){
       var list = (outE[t] || []).slice().sort(function(a, b){ return b.x - a.x; });
       var rem = list.reduce(function(s, u){ return s + u.x; }, 0);
       list.forEach(function(u, i){
-        var bps = i === list.length - 1 ? 10000 : Math.max(1, Math.min(9999, Math.round(u.x / rem * 10000)));
+        var isVaultMint = u.e.p.kind === "vault" && u.e.tIn === u.e.p.asset;
+        var rawBps = isVaultMint ? Math.floor(u.x / rem * 10000) : Math.round(u.x / rem * 10000);
+        var bps = i === list.length - 1 ? 10000 : Math.max(1, Math.min(9999, rawBps));
         rem -= u.x;
         steps.push({e: u.e, bps: bps, x: u.x, q: edgeQ(u.e, 0n)});
       });
@@ -5621,13 +5838,18 @@ function PSEngine(cfg){
     var nativeIn = from === NATIVE, nativeOut = to === NATIVE;
     var A = nativeIn ? WPLS : from, B = nativeOut ? WPLS : to;
     if(A === B) throw new Error("same token");
-    if(TAXED[A] || TAXED[B]) throw new Error("This token takes a fee on every transfer. StrategySwap does not support fee-on-transfer tokens.");
+    if(TAXED[A] || TAXED[B]) throw new Error("This token takes a fee on every transfer. StrategySwap excludes known fee-on-transfer tokens.");
     var pools = await loadPools(A, B, !!opts.fresh);
     if(opts.hops){ // only verified hop tokens (plus the two sides of the quote)
       var allow = {}; opts.hops.forEach(function(t){ allow[String(t).toLowerCase()] = 1; }); allow[A] = 1; allow[B] = 1;
       pools = pools.filter(function(p){ return allow[p.t0] && allow[p.t1]; });
     }
+    if(cfg.vaults && !opts.noVaults){
+      var extra = await loadTreasuryEdges();
+      extra.forEach(function(p){ pools.push(p); });
+    }
     var price = priceMap(pools);
+    seedVaultPrices(pools, price);
     if(price[A] == null) throw new Error("No priced pool for the token you pay with.");
     var amountF = Number(amountIn), valueW = amountF * price[A];
     price0 = function(t){ return price[t] || 0; };
@@ -5646,7 +5868,7 @@ function PSEngine(cfg){
     async function sample(list, grid){
       var need = [];
       list.forEach(function(e){
-        if(e.p.kind === "v2") return;
+        if(e.p.kind === "v2" || e.p.kind === "vault" || e.p.kind === "stake") return;
         var scale = price[e.tIn] ? valueW / price[e.tIn] : 0;
         if(!(scale > 0)) return;
         grid.forEach(function(g){ var x = Math.floor(scale * g); if(x > 0 && e.sm[x] == null) need.push([e, x]); });
@@ -5655,7 +5877,7 @@ function PSEngine(cfg){
       var outs = await quoteMany(need.map(function(n){ return edgeQ(n[0], BigInt(n[1])); }));
       need.forEach(function(n, i){ n[0].sm[n[1]] = Number(outs[i]); });
       list.forEach(function(e){
-        if(e.p.kind === "v2") return;
+        if(e.p.kind === "v2" || e.p.kind === "vault" || e.p.kind === "stake") return;
         var xs = Object.keys(e.sm).map(Number).sort(function(a, b){ return a - b; }), X = [], Y = [], last = 0;
         for(var i = 0; i < xs.length; i++){ var y = e.sm[xs[i]]; if(!(y > last)) break; X.push(xs[i]); Y.push(y); last = y; }
         e.xs = X; e.ys = Y;
@@ -5677,7 +5899,7 @@ function PSEngine(cfg){
     keep = top;
     var fineEdges = {};
     keep.forEach(function(tp){ for(var h = 0; h + 1 < tp.length; h++) byPair[tp[h] + ">" + tp[h + 1]].forEach(function(e){ fineEdges[e.key] = e; }); });
-    await sample(Object.keys(fineEdges).map(function(k){ return fineEdges[k]; }), [1 / 128, 1 / 8, 3 / 8, 1 / 2, 3 / 4, 1.25]);
+    await sample(Object.keys(fineEdges).map(function(k){ return fineEdges[k]; }), [1 / 128, 1 / 16, 1 / 8, 1 / 4, 3 / 8, 1 / 2, 5 / 8, 3 / 4, 1, 1.25]);
     var paths = keep.map(function(tp){ var hops = []; for(var h = 0; h + 1 < tp.length; h++) hops.push(byPair[tp[h] + ">" + tp[h + 1]]); return hops; });
     var gasPrice = Number(opts.gasPrice || 0), priceB = price[B] || 0;
     function costB(g){ return priceB > 0 ? g * gasPrice / priceB : 0; }
@@ -5707,7 +5929,7 @@ function PSEngine(cfg){
     var o1 = optimize({});
     // refine: exact samples where the plan actually puts flow, then optimize again
     var refine = [];
-    o1.traj.forEach(function(t){ t.used.forEach(function(u){ if(u.e.p.kind !== "v2" && refine.indexOf(u) < 0) refine.push(u); }); });
+    o1.traj.forEach(function(t){ t.used.forEach(function(u){ if(u.e.p.kind !== "v2" && u.e.p.kind !== "vault" && u.e.p.kind !== "stake" && refine.indexOf(u) < 0) refine.push(u); }); });
     if(refine.length){
       var need2 = [];
       refine.forEach(function(u){ [0.6, 0.85, 1, 1.15].forEach(function(f){ var x = Math.floor(u.x * f); if(x > 0 && u.e.sm[x] == null) need2.push([u.e, x]); }); });
@@ -5742,6 +5964,111 @@ function PSEngine(cfg){
     // every direct pool, whole amount: the result can never be worse than the best single pool in the graph
     (byPair[A + ">" + B] || []).forEach(function(e){ cands.push({out: curveOut(e, amountF), used: [{e: e, x: amountF, y: curveOut(e, amountF)}]}); });
     var built = [];
+    // Explicit canonical split candidates (50/50, 70/30, 30/70) across top 2 direct pools on A>B.
+    // Selected only when exact simulated output strictly beats the best single route after gas.
+    var directPools = (byPair[A + ">" + B] || []).filter(function(e){ return e.p.kind !== "vault" && curveOut(e, amountF) > 0; });
+    directPools.sort(function(a, b){ return curveOut(b, amountF) - curveOut(a, amountF); });
+    if(directPools.length >= 2){
+      var d0 = directPools[0], d1 = directPools[1];
+      [5000, 7000, 3000].forEach(function(b0){
+        var x0 = amountF * b0 / 10000, x1 = amountF - x0;
+        var y0 = curveOut(d0, x0), y1 = curveOut(d1, x1);
+        if(y0 > 0 && y1 > 0){
+          var stSplit = [
+            {e: d0, bps: b0, x: x0, q: edgeQ(d0, 0n)},
+            {e: d1, bps: 10000, x: x1, q: edgeQ(d1, 0n)}
+          ];
+          var sigS = stSplit.map(function(s){ return s.e.key + s.bps; }).join();
+          if(!built.some(function(b){ return b.sig === sigS; })){
+            built.push({steps: stSplit, est: y0 + y1, sig: sigS});
+          }
+        }
+      });
+    }
+    // Partial epoch-cap vault mint + DEX remainder in one V2 tx (exact integer bps, floored -1 bps buffer).
+    // Supports both direct 1-hop vault mint (asset -> vault) and 2-hop precursor + mint
+    // (e.g. PLS/WPLS -> Vouch stake -> vPLS -> PLSstr vault, or HEX/PLS -> DEX -> HTT -> HEXstr).
+    if(directPools.length >= 1 && amountF > 0){
+      var bestDex = directPools[0];
+      var pushBuiltCap = function(stArr, estOut){
+        var sigC = stArr.map(function(s){ return s.e.key + s.bps; }).join();
+        if(!built.some(function(b){ return b.sig === sigC; })){
+          built.push({steps: stArr, est: estOut, sig: sigC});
+        }
+      };
+      // (a) Direct 1-hop vault mint: A === vp.asset, B === vp.vault
+      (byPair[A + ">" + B] || []).forEach(function(ve){
+        var vp = ve.p;
+        if(vp.kind !== "vault" || ve.tIn !== vp.asset || ve.tOut !== vp.vault) return;
+        var vSup = Number(vp.supply || 0), vBal = Number(vp.vaultBal || 0), vCap = Number(vp.quota || 0);
+        if(!(vSup > 0) || !(vBal > 0) || !(vCap > 0)) return;
+        var estFull = amountF * vSup * 10000 / (vBal * 10450);
+        if(estFull <= vCap) return; // fits in a single whole-mint leg
+        var capBps = Math.floor(vCap * vBal * 10450 / (amountF * vSup)) - 1;
+        if(capBps < 1 || capBps > 9999) return;
+        [capBps, capBps - 1].forEach(function(bpsTry){
+          if(bpsTry < 1 || bpsTry > 9999) return;
+          var xm = amountF * bpsTry / 10000, xr = amountF - xm;
+          var ym = curveOut(ve, xm), yr = curveOut(bestDex, xr);
+          if(!(ym > 0) || !(yr > 0)) return;
+          pushBuiltCap([
+            {e: ve, bps: bpsTry, x: xm, q: edgeQ(ve, 0n)},
+            {e: bestDex, bps: 10000, x: xr, q: edgeQ(bestDex, 0n)}
+          ], ym + yr);
+        });
+      });
+      // (b) 2-hop precursor + vault mint: A -> (precursor pe: stake or DEX) -> vp.asset -> (vault ve) -> B
+      var preEdges = [];
+      Object.keys(byPair).forEach(function(pk){
+        if(pk.indexOf(A + ">") === 0) byPair[pk].forEach(function(pe){ preEdges.push(pe); });
+      });
+      preEdges.forEach(function(pe){
+        if(pe.tOut === B || pe.p.kind === "vault") return;
+        var mid = pe.tOut;
+        var vEdges = (byPair[mid + ">" + B] || []).filter(function(ve){
+          return ve.p.kind === "vault" && ve.tIn === ve.p.asset && ve.tOut === ve.p.vault;
+        });
+        if(!vEdges.length) return;
+        vEdges.forEach(function(ve){
+          var vp = ve.p;
+          var vSup = Number(vp.supply || 0), vBal = Number(vp.vaultBal || 0), vCap = Number(vp.quota || 0);
+          if(!(vSup > 0) || !(vBal > 0) || !(vCap > 0)) return;
+          var fullMid = curveOut(pe, amountF);
+          if(!(fullMid > 0)) return;
+          var estFullTok = fullMid * vSup * 10000 / (vBal * 10450);
+          if(estFullTok <= vCap) return; // fits in a single whole-mint leg
+          // Binary search highest integer bps in [1, 9999] whose mint output stays <= quota
+          var lo = 1, hi = 9999, bestBps = 0;
+          while(lo <= hi){
+            var mb = (lo + hi) >> 1;
+            var xm = amountF * mb / 10000;
+            var am = curveOut(pe, xm);
+            var estTok = am > 0 ? am * vSup * 10000 / (vBal * 10450) : 0;
+            if(estTok <= vCap){
+              if(am > 0 && curveOut(ve, am) > 0) bestBps = mb;
+              lo = mb + 1;
+            }else{
+              hi = mb - 1;
+            }
+          }
+          if(bestBps < 1 || bestBps > 9999) return;
+          // Try bestBps - 1 first as a safety buffer against 1-wei rounding, plus bestBps - 2
+          [bestBps - 1, bestBps - 2].forEach(function(bpsTry){
+            if(bpsTry < 1 || bpsTry > 9999) return;
+            var xm = amountF * bpsTry / 10000, xr = amountF - xm;
+            var am = curveOut(pe, xm);
+            var ym = am > 0 ? curveOut(ve, am) : 0;
+            var yr = curveOut(bestDex, xr);
+            if(!(am > 0) || !(ym > 0) || !(yr > 0)) return;
+            pushBuiltCap([
+              {e: pe, bps: bpsTry, x: xm, q: edgeQ(pe, 0n)},
+              {e: ve, bps: 10000, x: am, q: edgeQ(ve, 0n)},
+              {e: bestDex, bps: 10000, x: xr, q: edgeQ(bestDex, 0n)}
+            ], ym + yr);
+          });
+        });
+      });
+    }
     cands.forEach(function(c){
       var st = toSteps(c.used, A); if(!st || !st.length) return;
       if(built.some(function(b){ return b.sig === st.map(function(s){ return s.e.key + s.bps; }).join(); })) return;
@@ -5775,20 +6102,18 @@ function PSEngine(cfg){
       var g = gasOf(b.steps.map(function(s){ return {e: s.e}; }), nativeIn, nativeOut);
       var out = sims[i].out, outs = sims[i].outs || [], n = Number(out) - costB(g);
       if(!(out > 0n)) return;
-      /* SX_SOLO: on a fork at block 28,170,300, routes with SwitchX (Algebra) steps mixed with other steps executed
-         0.12%-2.2% below the lens quote (one SwitchX leg: -0.12%/-0.47%; two: up to -2.2%), while a lone SwitchX swap matched
-         exactly. SwitchX is therefore used only as a whole single-step route. */
-      if(b.steps.length > 1 && b.steps.some(function(s){ return s.e.p.venue === 20; })) return;
       var ins = stepIns(b.steps, amountIn, outs), tiny = tinys[i], tins = tiny ? stepIns(b.steps, tinyIn, tiny.outs) : null;
-      var zero = false, worst = 0, imps = [];
+      var zero = false, worst = 0, imps = [], stakeTinyMiss = false;
       b.steps.forEach(function(s, k){
         if(ins[k] > 0n && !(outs[k] > 0n)) zero = true;
-        var im = tiny ? impactPct(outs[k] || 0n, ins[k], tiny.outs[k] || 0n, tins[k]) : null;
+        var tinyMiss = !!(tiny && s.q && s.q.kind === 5 && tins[k] > 0n && !(tiny.outs[k] > 0n));
+        if(tinyMiss) stakeTinyMiss = true;
+        var im = (tiny && !tinyMiss) ? impactPct(outs[k] || 0n, ins[k], tiny.outs[k] || 0n, tins[k]) : null;
         imps.push(im); if(im != null && im > worst) worst = im;
       });
       if(zero) return; // a leg that returns nothing is never used
       var cand = {steps: b.steps, outs: outs, ins: ins, imps: imps, worst: worst, out: out, gas: g, netF: n, est: b.est,
-        impact: tiny ? impactPct(out, amountIn, tiny.out, tinyIn) : null};
+        impact: (tiny && !stakeTinyMiss) ? impactPct(out, amountIn, tiny.out, tinyIn) : null};
       ranked.push(cand);
       if(!bestR || n > bestR.netF) bestR = cand;
       if(worst < 50 && (!bestClean || n > bestClean.netF)) bestClean = cand;
@@ -5828,14 +6153,21 @@ function PSEngine(cfg){
     };
   }
   function venueName(p){
+    if(p.kind === "vault") return p.name + " vault";
+    if(p.kind === "stake") return "Vouch";
     if(p.kind === "v2") return V2[p.venue].name;
-    if(p.kind === "v3") return V3[p.venue - 16].name + (p.venue === 20 ? "" : " " + (p.fee / 10000) + "%");
+    if(p.kind === "v3") return V3[p.venue - 16].name + " " + (p.fee / 10000) + "%";
     if(p.kind === "stable") return "PulseX stable";
     return "PHUX";
   }
   function routerStep(p, s){
+    if(p.kind === "vault") return {kind: 4, dex: p.vaultId, fee: (s && s.e && s.e.tIn === p.asset) ? 0 : 1, poolId: null};
+    if(p.kind === "stake") return {kind: 5, dex: 0, fee: 0, poolId: null};
     if(p.kind === "v2") return {kind: 0, dex: p.venue, fee: 0, poolId: null};
-    if(p.kind === "v3") return {kind: 1, dex: p.venue - 16, fee: p.venue === 20 ? 0 : p.fee, poolId: null};
+    if(p.kind === "v3"){
+      var dex = p.venue - 16;
+      return {kind: 1, dex: dex, fee: p.fee || 0, poolId: null};
+    }
     if(p.kind === "stable") return {kind: 2, dex: 0, fee: 0, poolId: null};
     return {kind: 3, dex: 0, fee: 0, poolId: p.poolId};
   }
@@ -5847,7 +6179,7 @@ function PSEngine(cfg){
   return {quote: quote, prices: prices, usdPrices: usdPrices, _loadPools: loadPools, _buildGraph: buildGraph, _priceMap: priceMap, _usdPerWpls: usdPerWpls, WPLS: WPLS, NATIVE: NATIVE, TAXED: TAXED, GAS: GAS, V2: V2, V3: V3, CONNECTORS: CONNECTORS, stats: function(){ return stats; }};
 }
 
-const PS_SWAP_ROUTER = "0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8";
+const PS_SWAP_ROUTER = PS_SWAP_ROUTER_V2 || "0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8";
 const PS_NATIVE = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 function psWord(n){ return BigInt(n).toString(16).padStart(64, "0"); }
 function psAddrWord(a){ return String(a).toLowerCase().replace(/^0x/, "").padStart(64, "0"); }
@@ -5876,26 +6208,42 @@ function psEngine(){
     },
     lensCode: String(PS_LENS_CODE).indexOf("0x")===0 ? PS_LENS_CODE : ("0x"+PS_LENS_CODE),
     phuxPools: typeof PS_PHUX_POOLS !== "undefined" ? PS_PHUX_POOLS : [],
-    store: window.localStorage
+    store: window.localStorage,
+    v2: !!PS_SWAP_ROUTER_V2,
+    vaults: !!PS_SWAP_ROUTER_V2
   });
   return window._psEng;
 }
-async function quoteEngineSwap(tokenIn, tokenOut, amt, nativeIn, nativeOut){
+async function quoteEngineSwap(tokenIn, tokenOut, amt, nativeIn, nativeOut, noVaults){
   const from = nativeIn ? PS_NATIVE : String(tokenIn).toLowerCase();
   const to = nativeOut ? PS_NATIVE : String(tokenOut).toLowerCase();
   if(from===to || !(amt>0n)) return null;
-  const key = from+">"+to+">"+amt.toString();
+  const key = from+">"+to+">"+amt.toString()+(noVaults?"|nv":"");
   window._psQ = window._psQ || {};
   const hit = window._psQ[key];
   if(hit && Date.now()-hit.t < 20000) return hit.v;
-  const r = await psEngine().quote(from, to, amt);
+  const qOpts = noVaults ? {noVaults:true} : {};
+  try{
+    if(typeof brGetGasPrice==="function"){
+      const gp = await brGetGasPrice();
+      if(gp && gp>0n) qOpts.gasPrice = gp;
+    }
+  }catch(_){}
+  const r = await psEngine().quote(from, to, amt, Object.keys(qOpts).length ? qOpts : undefined);
   if(!r || !(r.out>0n) || !r.steps || !r.steps.length) return null;
   const names = [];
   const steps = r.steps.map(function(s){
     if(names.indexOf(s.venue)<0) names.push(s.venue);
     return {kind:s.router.kind, dex:s.router.dex, bps:s.bps, fee:s.router.fee||0, poolId:s.router.poolId||("0x"+"0".repeat(64)), path:[s.tIn, s.tOut]};
   });
-  const v = {ps:true, router:PS_SWAP_ROUTER, got:r.out, steps:steps, via:"StrategySwap · "+names.join(" + "), nativeIn:!!nativeIn, nativeOut:!!nativeOut};
+  let imp = r.impact != null ? Number(r.impact) : null;
+  if(imp == null && r.price && r.price[r.B] && r.price[r.A] && amt > 0n){
+    try{
+      const spot = Number(amt) * (r.price[r.A] / r.price[r.B]);
+      if(spot > 0) imp = spot > Number(r.out) ? (spot - Number(r.out)) * 100 / spot : 0;
+    }catch(_){}
+  }
+  const v = {ps:true, router:PS_SWAP_ROUTER, got:r.out, gas:r.gas||0, steps:steps, engineSteps:r.steps, impactTotal:imp, via:"StrategySwap · "+names.join(" + "), nativeIn:!!nativeIn, nativeOut:!!nativeOut};
   window._psQ[key] = {t:Date.now(), v:v};
   return v;
 }
@@ -5905,16 +6253,28 @@ async function quoteBestSwap(tokenIn, tokenOut, amt, flags){
   const px = await pxBestSwap(pxIn, pxOut, amt);
   if(flags && flags.pxOnly) return px;
   let ps = null;
-  try{ ps = await quoteEngineSwap(tokenIn, tokenOut, amt, !!(flags&&flags.nativeIn), !!(flags&&flags.nativeOut)); }catch(_){}
-  if(ps && ps.got>0n && (!px || ps.got * 10000n > px.got * 10005n)) return ps;
+  try{ ps = await quoteEngineSwap(tokenIn, tokenOut, amt, !!(flags&&flags.nativeIn), !!(flags&&flags.nativeOut), !!(flags&&flags.noVaults)); }catch(_){}
+  if(ps && ps.got>0n && (!px || ps.got > px.got)) return ps;
   return px;
 }
 
-let brDir="in", brSlipBps=50, brGen=0, brFillKey="";
+let brDir="in", brSlipBps=50, brSlipAuto=true, brGen=0, brFillKey="";
+try{
+  const _saved=JSON.parse(localStorage.getItem("ps.lbSlip")||"null");
+  if(_saved){
+    if(typeof _saved.slipAuto==="boolean") brSlipAuto=_saved.slipAuto;
+    if(_saved.slipBps>=1 && _saved.slipBps<=5000) brSlipBps=Math.round(_saved.slipBps);
+  }
+}catch(_){}
+function saveBrSlipPref(){ try{ localStorage.setItem("ps.lbSlip", JSON.stringify({slipBps:brSlipBps, slipAuto:brSlipAuto})); }catch(_){} }
 function setBrStatus(m,c){ const s=$("brStatus"); if(s){ s.textContent=m||""; s.className="status "+(c||""); } }
 function brShow(id, txt){ const e=$(id); if(e) e.textContent=txt; }
 function brVia(s){ return String(s||"").replace(/\bWPLS\b/g,"PLS"); }
-function brSlipMin(amt){ return amt>0n ? amt*BigInt(10000-brSlipBps)/10000n : 0n; }
+function brSlipMin(amt){
+  const p=window._lb;
+  const bps=(p && typeof p.effBps==="number" && p.effBps>=1 && p.effBps<10000) ? p.effBps : brSlipBps;
+  return amt>0n ? amt*BigInt(10000-bps)/10000n : 0n;
+}
 function lbAssets(){
   const rows=[];
   const seen=new Set();
@@ -5968,11 +6328,457 @@ function setBrDir(d){
   if($("brOutTab")) $("brOutTab").classList.toggle("on", brDir==="out");
   if($("brInAmt")) $("brInAmt").value="";
   if($("brOutAmt")) $("brOutAmt").value="";
+  window._lb=null;
+  brPaintDetail(null);
+  bindBrSlip();
   setBrStatus("");
   quoteBestRoute();
 }
-function bindBrSlip(){
-  paintSlipChips($("brSlip"), brSlipBps, b=>{ brSlipBps=b; bindBrSlip(); quoteBestRoute(); });
+
+let brRouteOpen=false;
+function brComputeRouteSlip(swap, isAuto, curBps){
+  if(!isAuto || !swap) return curBps;
+  const steps=swap.engineSteps||[];
+  const n=steps.length;
+  let v3=0;
+  for(let i=0;i<n;i++){
+    const s=steps[i];
+    if(s && (s.kind==="v3" || (s.router && (s.router.kind===1 || s.router.kind===2)))) v3++;
+  }
+  const imp=swap.impactTotal;
+  if(v3>=2 || n>=4 || (imp!=null && Number(imp)>=1)) return 80;
+  if(n>=1 && n<=2 && imp!=null && Number(imp)<0.2) return 30;
+  return 50;
+}
+function brUsdDropInfo(plan){
+  try{
+    let vIn=0, vOut=0;
+    if(plan && plan.inUsd>0 && plan.outUsd>0){
+      vIn=Number(plan.inUsd); vOut=Number(plan.outUsd);
+    }else{
+      const iu=$("brInUsd") && $("brInUsd").textContent;
+      const ou=$("brOutUsd") && $("brOutUsd").textContent;
+      const mIn=iu && iu.match(/\$([0-9,]+\.?[0-9]*)/);
+      const mOut=ou && ou.match(/\$([0-9,]+\.?[0-9]*)/);
+      if(mIn && mOut){
+        vIn=Number(mIn[1].replace(/,/g,""));
+        vOut=Number(mOut[1].replace(/,/g,""));
+      }
+    }
+    if(vIn>0 && vOut>0){
+      const pct=vIn>vOut ? (vIn-vOut)*100/vIn : 0;
+      return {vIn, vOut, pct};
+    }
+  }catch(_){}
+  return null;
+}
+function brFormatStepLines(plan){
+  const lines=[];
+  if(!plan) return lines;
+const BR_KNOWN_TOKENS={
+  "0xa1077a294dde1b09bb078844df40758a5d0f9a27":"WPLS",
+  "0x95b303987a60c71504d99aa1b13b4da07b0790ab":"PLSX",
+  "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39":"HEX",
+  "0xf6f8db0aba00007681f8faf16a0fda1c9b030b11":"PRVX",
+  "0x2fa878ab3f87cc1c9737fc071108f904c0b0c95d":"INC",
+  "0x57fde0a71132198bbec939b98976993d8d89d225":"eHEX",
+  "0x6b175474e89094c44da98b954eedeac495271d0f":"pDAI",
+  "0x02dcdd04e3f455d838cd1249292c58f3b79e3c3c":"WETH",
+  "0x15d38573d2feeb82e7ad5187ab8c1d52810b1f07":"USDC",
+  "0xefd766ccb38eaf1dfd701853bfce31359239f305":"DAI",
+  "0x0cb6f5a34ad42ec934882a05265a7d5f59b51a2f":"USDT",
+  "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599":"WBTC",
+  "0x600136da8cc6d1ea07449514604dc4ab7098db82":"CST",
+  "0x71ff5c9c9938e39e819246ef939ffb5fd228922d":"PLSstr",
+  "0xd992b901474715accb07c5e933edb8992715b4c2":"HEXstr-3000",
+  "0x26e1c36f8fcd4ffd6cbf047e91be8e5e8829f61e":"HEXstr-4000",
+  "0xa82d3b19929f412a72b5711d97b302d40b14f4f4":"HEXstr-5000",
+  "0x369206c9566f9982ba14fd86897d512b6dbc6602":"HEXstr-6000",
+  "0x9dee9ee99228931ae9bf579407ff3608afe231d3":"HEXstr-7000",
+  "0x17aed837086dcbea89f00c783c1e02fa6b650893":"HEXstr-8000",
+  "0x79bb3a0ee435f957ce4f54ee8c3cfadc7278da0c":"vPLS",
+  "0xe9e1340a2b31d5d2a2db28fb854a794e106b430a":"HTT-3000",
+  "0x3cf372aa6aaa46edc4b8da86294dec0ddeced632":"HTT-4000",
+  "0xe2d03779147a32064511dd2b9d37f66f3eefad7c":"HTT-5000",
+  "0xcdbfaf528c7cea55d0aebdb93c218d6f23b24af3":"HTT-6000",
+  "0x47810bb3ecdc6b080ceb2d39e769f21ff14ab7e9":"HTT-7000",
+  "0xa737ea6ff4094fedee5a762ca34116207f34b4c6":"HTT-8000",
+  "0x97d528ab0ba2daa63f794548ee517ba7ecf14975":"LAUNCH"
+};
+  const tokLabel=(a)=>{
+    const low=String(a||"").toLowerCase();
+    if(low===String(WPLS).toLowerCase()) return "PLS";
+    if(typeof HEX_ADDR!=="undefined" && low===String(HEX_ADDR).toLowerCase()) return "HEX";
+    if(plan.pay && plan.pay.addr && low===String(plan.pay.addr).toLowerCase()) return plan.pay.sym;
+    if(plan.got && plan.got.addr && low===String(plan.got.addr).toLowerCase()) return plan.got.sym;
+    if(plan.asset && plan.asset.addr && low===String(plan.asset.addr).toLowerCase()) return plan.asset.sym;
+    if(typeof BR_KNOWN_TOKENS!=="undefined" && BR_KNOWN_TOKENS[low]) return BR_KNOWN_TOKENS[low];
+    if(typeof swapTokenLabel==="function"){
+      const lbl=swapTokenLabel(a);
+      if(lbl && lbl!=="token") return lbl;
+    }
+    return /^0x[0-9a-f]{40}$/.test(low) ? (low.slice(0,6)+"…"+low.slice(-4)) : (low||"—");
+  };
+  const pushSwap=(sw, prefix, startNum)=>{
+    let step=typeof startNum==="number" ? startNum : null;
+    if(!sw) return step;
+    if(sw.engineSteps && sw.engineSteps.length){
+      const rem={};
+      sw.engineSteps.forEach(s=>{
+        const tin=String(s.tIn||"").toLowerCase();
+        if(rem[tin]==null) rem[tin]=1;
+        const rawBps=Number(s.bps||10000);
+        const frac=rawBps>=10000 ? rem[tin] : rem[tin]*(rawBps/10000);
+        rem[tin]=Math.max(0, rem[tin]-frac);
+        const pctVal=frac*100;
+        const pctStr=pctVal>=99.95 ? "" : ((pctVal%1===0 || Math.abs(pctVal-Math.round(pctVal))<0.05) ? Math.round(pctVal)+"%" : pctVal.toFixed(1)+"%")+" · ";
+        const venue=s.venue || (s.router && s.router.kind===4 ? "Vault" : s.router && s.router.kind===5 ? "Vouch" : "DEX");
+        const pair=tokLabel(s.tIn)+" → "+tokLabel(s.tOut);
+        const pfx=step!=null ? (step++)+". " : (prefix||"");
+        lines.push(pfx+pctStr+venue+": "+pair);
+      });
+    }else if(sw.via){
+      const pfx=step!=null ? (step++)+". " : (prefix||"");
+      lines.push(pfx+brVia(sw.via));
+    }
+    return step;
+  };
+  if(plan.kind==="swap"){
+    pushSwap(plan.swap, "");
+  }else if(plan.kind==="split"){
+    if(plan.wrap) lines.push("Leg 1 (Epoch left): Wrap PLS → WPLS");
+    else if(plan.stake) lines.push("Leg 1 (Epoch left): Vouch · Stake PLS → "+plan.asset.sym);
+    else if(plan.hop) pushSwap(plan.hop, "Leg 1 (Epoch left): ");
+    lines.push("Leg 1 (Mint): Vault mint · "+plan.asset.sym+" → "+plan.got.sym);
+    if(plan.restSwap || plan.swap) pushSwap(plan.restSwap || plan.swap, "Leg 2 (Remainder): ");
+  }else if(plan.kind==="mint"){
+    let nextStep=1;
+    if(plan.wrap){ lines.push((nextStep++)+". Wrap PLS → WPLS"); }
+    else if(plan.stake){ lines.push((nextStep++)+". Vouch · Stake PLS → "+plan.asset.sym); }
+    else if(plan.hop){ nextStep=pushSwap(plan.hop, "", nextStep); }
+    lines.push((plan.wrap||plan.stake||plan.hop?(nextStep+". "):"")+"Vault mint · "+plan.asset.sym+" → "+plan.got.sym);
+  }else if(plan.kind==="redeem"){
+    lines.push((plan.hop?"1. ":"")+"Vault redeem · "+plan.pay.sym+" → "+plan.asset.sym);
+    if(plan.hop) pushSwap(plan.hop, "", 2);
+  }
+  return lines;
+}
+let _brGasCache={t:0, wei:null};
+async function brGetGasPrice(){
+  const now=Date.now();
+  if(_brGasCache.wei!=null && now-_brGasCache.t<15000) return _brGasCache.wei;
+  try{
+    if(typeof readProvider!=="undefined" && readProvider && readProvider.send){
+      const hex=await Promise.race([
+        readProvider.send("eth_gasPrice", []),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), 4000))
+      ]);
+      if(hex && typeof hex==="string"){
+        const wei=BigInt(hex);
+        if(wei>0n){ _brGasCache={t:now, wei}; return wei; }
+      }
+    }
+  }catch(_){}
+  try{
+    const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+    const tid=ctrl?setTimeout(()=>ctrl.abort(), 4000):0;
+    const r=await fetch("https://rpc.pulsechain.com", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_gasPrice",params:[]}),
+      signal:ctrl?ctrl.signal:undefined
+    });
+    if(tid) clearTimeout(tid);
+    const j=await r.json();
+    if(j && j.result){
+      const wei=BigInt(j.result);
+      if(wei>0n){ _brGasCache={t:now, wei}; return wei; }
+    }
+  }catch(_){}
+  return _brGasCache.wei!=null && now-_brGasCache.t<60000 ? _brGasCache.wei : null;
+}
+function brSwapGasEst(swap, pay){
+  const nat=!!(pay && pay.native);
+  let g=0;
+  if(swap && swap.ps){
+    if(swap.gas && Number(swap.gas)>0) g=Number(swap.gas);
+    else{
+      const n=(swap.steps && swap.steps.length)?swap.steps.length:1;
+      g=350000+Math.min(250000, Math.max(0, (n-1)*60000));
+    }
+  }else{
+    const hops=(swap && swap.path && swap.path.length>2)?swap.path.length-2:0;
+    g=250000+Math.min(200000, hops*80000);
+  }
+  if(!nat) g+=60000;
+  return {gas:BigInt(Math.round(g)), sigs:nat?1:2};
+}
+function brMultiGasEst(mint, pay, dir){
+  const nat=!!(pay && pay.native);
+  if(!mint) return {gas:0n, sigs:0};
+  if(dir==="out"){
+    if(mint.hop) return {gas:BigInt(160000+60000+260000), sigs:3};
+    return {gas:BigInt(160000), sigs:1};
+  }
+  if(mint.split){
+    const leg=mint.stake ? 150000 : ((nat?0:60000)+260000);
+    const rem=(nat?0:60000)+300000;
+    const sigs=mint.stake ? (nat?4:5) : (nat?5:6);
+    return {gas:BigInt(leg+60000+160000+rem), sigs};
+  }
+  if(mint.wrap) return {gas:BigInt(100000+60000+160000), sigs:3};
+  if(mint.stake) return {gas:BigInt(150000+60000+160000), sigs:3};
+  if(mint.hop) return {gas:BigInt((nat?0:60000)+260000+60000+160000), sigs:nat?3:4};
+  return {gas:BigInt(60000+160000), sigs:2};
+}
+function brPlsToOutWei(plsWei, pay, amt, got, refOut, usdFn){
+  if(!(plsWei>0n) || !got) return plsWei===0n?0n:null;
+  if(got.native) return plsWei;
+  if(typeof usdFn==="function"){
+    try{
+      const plsUsd=Number(usdFn("PLS", 1)||0);
+      const outUsd=Number(usdFn(got.sym, 1)||0);
+      if(plsUsd>0 && outUsd>0){
+        const plsN=Number(plsWei)/1e18;
+        const outN=plsN*plsUsd/outUsd;
+        if(isFinite(outN) && outN>=0){
+          const dec=Math.min(got.dec||18, 12);
+          return ethers.parseUnits(outN.toFixed(dec), got.dec||18);
+        }
+      }
+    }catch(_){}
+  }
+  if(pay && pay.native && amt>0n && refOut>0n){
+    return plsWei*refOut/amt;
+  }
+  return null;
+}
+function brFmtGasFee(wei){
+  if(!(wei>0n)) return "—";
+  const pls=Number(wei)/1e18;
+  const plsTxt="~"+(pls>=100?commaNum(pls.toFixed(0),0):pls>=1?pls.toFixed(2):pls.toFixed(4))+" PLS";
+  try{
+    const u=typeof usdRaw==="function"?usdRaw("PLS", pls):0;
+    if(u>0 && typeof usdText==="function") return plsTxt+" · "+usdText(u);
+  }catch(_){}
+  return plsTxt;
+}
+function brWinner(mint, swap, ctx){
+  const mintOut=mint && !mint.closed && mint.out>0n ? mint.out : 0n;
+  const swapOut=swap && swap.got>0n ? swap.got : 0n;
+  const gasPriceWei=ctx && ctx.gasPriceWei>0n ? ctx.gasPriceWei : null;
+  const pay=ctx ? ctx.pay : null;
+  const got=ctx ? ctx.got : null;
+  const amt=ctx ? ctx.amt : 0n;
+  const dir=ctx && ctx.dir ? ctx.dir : "in";
+  const sEst=swap ? brSwapGasEst(swap, pay) : {gas:0n, sigs:0};
+  const mEst=mint && !mint.closed && mintOut>0n ? brMultiGasEst(mint, pay, dir) : {gas:0n, sigs:0};
+  const swapGasWei=gasPriceWei ? sEst.gas*gasPriceWei : 0n;
+  const multiGasWei=gasPriceWei ? mEst.gas*gasPriceWei : 0n;
+  const deltaGasWei=multiGasWei>swapGasWei ? multiGasWei-swapGasWei : 0n;
+  const refOut=swapOut>=mintOut ? swapOut : mintOut;
+  const deltaGasOutWei=(gasPriceWei && mint && swap && got) ? brPlsToOutWei(deltaGasWei, pay, amt, got, refOut, typeof usdAmt==="function"?usdAmt:(typeof usdRaw==="function"?usdRaw:null)) : null;
+  const hasGas=!!(gasPriceWei && deltaGasOutWei!=null);
+  const isPsSwap=!!(swap && swapOut>0n && (swap.ps || swap.router));
+  const rawDiffPct=(mintOut>swapOut && swapOut>0n) ? Number(mintOut-swapOut)*100/Number(swapOut) : 0;
+  let netDiffPct=rawDiffPct;
+  let mintBeatsBy1Pct=false;
+  if(mintOut>0n && swapOut>0n){
+    if(hasGas){
+      const mintNet=mintOut>deltaGasOutWei ? mintOut-deltaGasOutWei : 0n;
+      mintBeatsBy1Pct=mintNet*10000n>swapOut*10100n;
+      netDiffPct=mintNet>swapOut ? Number(mintNet-swapOut)*100/Number(swapOut) : 0;
+    }else{
+      mintBeatsBy1Pct=mintOut*10000n>swapOut*10100n;
+      netDiffPct=rawDiffPct;
+    }
+  }
+  const fallback=!hasGas;
+  let useMint=false, useSwap=false, swapNearTie=false, gasTilted=false;
+  if(isPsSwap && mintOut>0n){
+    useMint=mintBeatsBy1Pct;
+    useSwap=!useMint;
+    swapNearTie=useSwap && mintOut>swapOut;
+    gasTilted=useSwap && hasGas && (mintOut*10000n>swapOut*10100n);
+  }else{
+    useMint=mintOut>swapOut;
+    useSwap=swapOut>0n && !useMint;
+  }
+  const savedSigs=Math.max(0, mEst.sigs-sEst.sigs);
+  return {
+    mintOut, swapOut, useMint, useSwap, swapNearTie, gasTilted, fallback,
+    rawDiffPct, netDiffPct,
+    winAmt:useMint?mintOut:useSwap?swapOut:0n,
+    gasPriceWei, swapGasWei, multiGasWei, deltaGasWei, deltaGasOutWei, savedSigs,
+    winGasWei:useMint?multiGasWei:useSwap?swapGasWei:0n
+  };
+}
+function brPaintDetail(plan, effBps, isAuto){
+  const rateEl=$("brRate"), impEl=$("brImpact"), sigEl=$("brSigs"), appEl=$("brApprove"), feeEl=$("brFee"), deadEl=$("brDead");
+  const tog=$("brRouteToggle"), body=$("brRouteBody"), fresh=$("brFresh");
+  if(deadEl) deadEl.textContent="20 minutes from Swap";
+  if(!plan || !(plan.amt>0n) || !(plan.out>0n)){
+    if(rateEl) rateEl.textContent="—";
+    if(impEl){ impEl.textContent="—"; impEl.className=""; }
+    if(sigEl) sigEl.textContent="—";
+    if(appEl) appEl.textContent="—";
+    if(feeEl) feeEl.textContent="—";
+    if(tog) tog.hidden=true;
+    if(body){ body.hidden=true; body.innerHTML=""; }
+    if(fresh) fresh.textContent="";
+    return;
+  }
+  if(rateEl){
+    const aNum=Number(ethers.formatUnits(plan.amt, plan.pay.dec));
+    const bNum=Number(ethers.formatUnits(plan.out, plan.got.dec));
+    if(aNum>0 && bNum>0){
+      const r1=bNum/aNum, r2=aNum/bNum;
+      const fR=x=>x>=1000?commaNum(x.toFixed(2),2):x>=1?x.toFixed(4):x>=0.001?x.toFixed(6):x.toExponential(3);
+      rateEl.textContent="1 "+plan.pay.sym+" = "+fR(r1)+" "+plan.got.sym+" · 1 "+plan.got.sym+" = "+fR(r2)+" "+plan.pay.sym;
+    }else rateEl.textContent="—";
+  }
+  const usdDrop=brUsdDropInfo(plan);
+  if(impEl){
+    impEl.className="";
+    let imp=null, impLabel="—";
+    if(plan.kind==="swap" && plan.swap && plan.swap.impactTotal!=null && isFinite(Number(plan.swap.impactTotal))){
+      const eImp=Number(plan.swap.impactTotal);
+      if(usdDrop && usdDrop.pct - eImp > 2.0){
+        imp=Math.max(eImp, usdDrop.pct);
+        impLabel=(eImp<0.01?"<0.01%":eImp.toFixed(2)+"%")+" · ~"+usdDrop.pct.toFixed(1)+"% vs USD";
+      }else{
+        imp=eImp;
+        impLabel=imp<0.01?"<0.01%":imp.toFixed(2)+"%";
+      }
+    }else if(plan.kind==="swap"){
+      if(usdDrop){
+        imp=usdDrop.pct;
+        impLabel=(imp<0.01?"<0.01%":imp.toFixed(2)+"%")+" (est.)";
+      }
+    }else if(plan.kind==="mint"){
+      const hopImp=(plan.hop && plan.hop.impactTotal!=null && isFinite(Number(plan.hop.impactTotal))) ? Number(plan.hop.impactTotal) : null;
+      if(hopImp!=null){
+        imp=100-(100-4.5)*(100-hopImp)/100;
+        impLabel=imp.toFixed(2)+"% (4.50% mint + DEX)";
+      }else if(usdDrop && usdDrop.pct>0){
+        imp=usdDrop.pct;
+        impLabel=imp.toFixed(2)+"% (est.)";
+      }else{
+        imp=4.5; impLabel="4.50% mint premium";
+      }
+    }else if(plan.kind==="redeem"){
+      const hopImp=(plan.hop && plan.hop.impactTotal!=null && isFinite(Number(plan.hop.impactTotal))) ? Number(plan.hop.impactTotal) : null;
+      if(hopImp!=null){
+        imp=100-(100-0.5)*(100-hopImp)/100;
+        impLabel=imp.toFixed(2)+"% (0.50% fee + DEX)";
+      }else if(usdDrop && usdDrop.pct>0){
+        imp=usdDrop.pct;
+        impLabel=imp.toFixed(2)+"% (est.)";
+      }else{
+        imp=0.5; impLabel="0.50% redeem fee";
+      }
+    }else if(plan.kind==="split"){
+      if(usdDrop){
+        imp=usdDrop.pct;
+        impLabel=(imp<0.01?"<0.01%":imp.toFixed(2)+"%")+" (est., mint + DEX)";
+      }else{
+        imp=4.5; impLabel="4.50% mint + DEX";
+      }
+    }
+    impEl.textContent=impLabel;
+    if(imp!=null && imp>5) impEl.classList.add("warn-bad");
+    else if(imp!=null && imp>=1) impEl.classList.add("warn-mid");
+  }
+  const isV2Router=!!(plan.kind==="swap" && plan.swap && plan.swap.ps && typeof PS_SWAP_ROUTER_V2!=="undefined" && PS_SWAP_ROUTER_V2);
+  let sigs=1, appTxt="None — you pay PLS";
+  if(plan.kind==="swap"){
+    if(plan.pay && plan.pay.native){
+      sigs=1; appTxt="None — you pay PLS";
+    }else{
+      sigs=2;
+      appTxt="Exact "+fmt(plan.amt, plan.pay.dec, 4)+" "+plan.pay.sym+(isV2Router?(psUnlimitedOn()?" (one-time V2 router)":" (StrategySwap V2)"):"");
+    }
+  }else if(plan.kind==="mint"){
+    if(plan.wrap){ sigs=3; appTxt="Wrap PLS → approve "+plan.asset.sym+" → mint"; }
+    else if(plan.stake){ sigs=3; appTxt="Stake PLS → approve "+plan.asset.sym+" → mint"; }
+    else if(plan.hop){ sigs=(plan.pay && plan.pay.native?3:4); appTxt=(plan.pay && !plan.pay.native ? "Exact "+plan.pay.sym+" + " : "")+plan.asset.sym+" approval"; }
+    else { sigs=2; appTxt="Exact "+fmt(plan.amt, plan.pay.dec, 4)+" "+plan.pay.sym+" → vault"; }
+  }else if(plan.kind==="redeem"){
+    if(plan.hop){ sigs=3; appTxt="Redeem (no approval) → approve "+plan.asset.sym; }
+    else { sigs=1; appTxt="None — vault burn"; }
+  }else if(plan.kind==="split"){
+    sigs=plan.wrap?4:(plan.direct?4:(plan.stake?5:6));
+    appTxt="Multi-step approvals (epoch mint + remainder)";
+  }
+  if(sigEl) sigEl.textContent=sigs===1?"1 signature":sigs+" signatures";
+  if(appEl) appEl.textContent=appTxt;
+  if(feeEl) feeEl.textContent=(plan.gasWei>0n && typeof brFmtGasFee==="function") ? brFmtGasFee(plan.gasWei) : "—";
+  const lines=brFormatStepLines(plan);
+  if(tog && body){
+    if(lines.length){
+      tog.hidden=false;
+      tog.setAttribute("aria-expanded", brRouteOpen?"true":"false");
+      tog.textContent=brRouteOpen?"Hide route ▴":"Show route ▾";
+      body.hidden=!brRouteOpen;
+      body.innerHTML=lines.map(l=>"<div>"+l.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</div>").join("");
+      if(!tog._bound){
+        tog._bound=true;
+        tog.addEventListener("click", function(){
+          brRouteOpen=!brRouteOpen;
+          tog.setAttribute("aria-expanded", brRouteOpen?"true":"false");
+          tog.textContent=brRouteOpen?"Hide route ▴":"Show route ▾";
+          body.hidden=!brRouteOpen;
+        });
+      }
+    }else{
+      tog.hidden=true;
+      body.hidden=true;
+      body.innerHTML="";
+    }
+  }
+  if(fresh){
+    const d=new Date(plan.quotedAt||Date.now());
+    const hh=String(d.getHours()).padStart(2,"0"), mm=String(d.getMinutes()).padStart(2,"0"), ss=String(d.getSeconds()).padStart(2,"0");
+    fresh.textContent="Quoted at "+hh+":"+mm+":"+ss+" · It refreshes every 15 seconds. This page takes no fee.";
+  }
+}
+function bindBrSlip(liveBps){
+  const el=$("brSlip");
+  if(!el) return;
+  const eff=brSlipAuto ? (typeof liveBps==="number"?liveBps:(window._lb && typeof window._lb.effBps==="number"?window._lb.effBps:((window._lb && window._lb.swap)?brComputeRouteSlip(window._lb.swap, true, brSlipBps):brSlipBps))) : brSlipBps;
+  const autoNote=$("brAutoNote");
+  if(autoNote) autoNote.hidden=!brSlipAuto;
+  const presets=[50,100,300,500,1000,1500];
+  const isCustom=!brSlipAuto && presets.indexOf(brSlipBps)<0;
+  let html='<button type="button" class="slipchip'+(brSlipAuto?" on":"")+'" data-auto="1" aria-pressed="'+(brSlipAuto?"true":"false")+'">'+(brSlipAuto?("Auto · "+(eff/100).toFixed(2)+"%"):"Auto")+'</button>';
+  html+=presets.map(b=>'<button type="button" class="slipchip'+(!brSlipAuto && b===brSlipBps?" on":"")+'" data-b="'+b+'">'+(b/100)+'%</button>').join("");
+  html+='<input id="brSlipCustom" class="slipin'+(isCustom?" on":"")+'" inputmode="decimal" autocomplete="off" placeholder="Custom" maxlength="5" value="'+(isCustom?(brSlipBps/100):"")+'">';
+  el.innerHTML=html;
+  el.querySelectorAll("button").forEach(b=>{
+    b.onclick=()=>{
+      if(b.dataset.auto){ brSlipAuto=true; brSlipBps=50; }
+      else { brSlipAuto=false; brSlipBps=Number(b.dataset.b); }
+      saveBrSlipPref();
+      bindBrSlip();
+      quoteBestRoute();
+    };
+  });
+  const inp=$("brSlipCustom");
+  if(inp) inp.addEventListener("input", function(){
+    const raw=String(inp.value||"").replace(/,/g,"").trim();
+    if(raw==="" || raw===".") return;
+    const n=Number(raw);
+    if(!isFinite(n)) return;
+    let bps=Math.round(n*100);
+    if(bps<1) bps=1;
+    if(bps>5000){ bps=5000; inp.value="50"; }
+    brSlipAuto=false;
+    brSlipBps=bps;
+    saveBrSlipPref();
+    el.querySelectorAll("button").forEach(b=>b.classList.remove("on"));
+    inp.classList.add("on");
+    if(autoNote) autoNote.hidden=true;
+    quoteBestRoute();
+  });
 }
 async function lbBag(spec){
   if(!spec || !account) return 0n;
@@ -6008,6 +6814,7 @@ async function lbApprove(token, spender, amt, label){
   await psHandoff("Switch back, then approve "+label+".");
   const tx=await erc.approve(spender, psUnlimitedOn()?ethers.MaxUint256:amt);
   await tx.wait();
+  psClearAllow();
   if(btn) btn.classList.remove("approve");
 }
 async function lbDoSwap(route, amt, min, pay, got){
@@ -6018,9 +6825,21 @@ async function lbDoSwap(route, amt, min, pay, got){
     const nativeOut=!!(route.nativeOut || (got && got.native));
     if(!nativeIn) await lbApprove(pay.addr, PS_SWAP_ROUTER, amt, pay.sym);
     const data=psEncodeSwap(nativeIn?PS_NATIVE:pay.addr, amt, nativeOut?PS_NATIVE:got.addr, min, route.steps);
+    try{
+      await Promise.race([
+        readProvider.call({from: account, to: PS_SWAP_ROUTER, data: data, value: nativeIn ? amt : 0n}),
+        new Promise(function(resolve){ setTimeout(resolve, 1500); })
+      ]);
+    }catch(simErr){
+      const em = String((simErr && (simErr.shortMessage || simErr.message)) || "");
+      if((simErr && (simErr.code === 3 || simErr.code === "CALL_EXCEPTION" || (typeof simErr.data === "string" && /^0x[0-9a-fA-F]{8,}/.test(simErr.data)))) || /revert|TooLittleReceived|Expired|BadStep|BadDex|NoPool|BadPool|ZeroOut|MintQuotaExceeded/i.test(em)){
+        throw new Error("Swap simulation failed — quote may have moved. Try refreshing. (" + (em || "reverted") + ")");
+      }
+    }
     await psHandoff("Switch back, then confirm the swap.");
     const tx=await signer.sendTransaction({to:PS_SWAP_ROUTER, data:data, value:nativeIn?amt:0n});
     await tx.wait();
+    psClearAllow();
     return tx;
   }
   const router=route.router||PULSEX_V2_ROUTER;
@@ -6034,9 +6853,10 @@ async function lbDoSwap(route, amt, min, pay, got){
       ? await r.swapExactTokensForETH(amt, min, route.path, account, dl)
       : await r.swapExactTokensForTokens(amt, min, route.path, account, dl);
   await tx.wait();
+  psClearAllow();
   return tx;
 }
-async function lbQuoteIn(pay, got, amt, asset){
+async function lbQuoteIn(pay, got, amt, asset, quota){
   const direct=!pay.native && pay.addr.toLowerCase()===asset.addr.toLowerCase();
   const wrap=!!pay.native && asset.addr.toLowerCase()===WPLS.toLowerCase();
   const swapP=quoteBestSwap(pay.addr, got.addr, amt, {nativeIn:!!pay.native, nativeOut:!!got.native});
@@ -6044,7 +6864,23 @@ async function lbQuoteIn(pay, got, amt, asset){
   if(direct || wrap){
     try{
       const out=await cur.vr.previewMint(amt);
-      if(out>0n) mint={out:out, assetAmt:amt, via:wrap?"Wrap PLS, then mint":"Mint", direct:true, wrap:wrap};
+      if(out>0n){
+        const limited=lbMintClosed(out, quota);
+        if(!limited) mint={out:out, assetAmt:amt, via:wrap?"Wrap PLS, then mint":"Mint", direct:true, wrap:wrap};
+        else if(quota!=null && quota>0n){
+          let fitAsset=amt*quota/out;
+          if(fitAsset>0n){
+            let fitOut=await cur.vr.previewMint(fitAsset);
+            if(fitOut>quota && fitOut>0n){ fitAsset=fitAsset*quota/fitOut; fitOut=fitAsset>0n?await cur.vr.previewMint(fitAsset):0n; }
+            const rest=amt-fitAsset;
+            const restSwap=(fitOut>0n && fitOut<=quota && rest>0n) ? await quoteBestSwap(pay.addr, got.addr, rest, {nativeIn:!!pay.native, nativeOut:!!got.native, noVaults:true}) : null;
+            if(restSwap && restSwap.got>0n){
+              mint={out:fitOut+restSwap.got, partOut:fitOut, restOut:restSwap.got, assetAmt:fitAsset, via:"Mint leftover epoch, then swap", direct:true, wrap:wrap, split:true, mintPay:fitAsset, swapPay:rest, restSwap:restSwap};
+            }
+          }
+        }
+        if(!mint) mint={out:out, assetAmt:amt, via:wrap?"Wrap PLS, then mint":"Mint", direct:true, wrap:wrap, closed:!!limited};
+      }
     }catch(_){}
   }else{
     let hop=null;
@@ -6052,7 +6888,27 @@ async function lbQuoteIn(pay, got, amt, asset){
     if(hop && hop.got>0n){
       try{
         const out=await cur.vr.previewMint(hop.got);
-        if(out>0n) mint={out:out, assetAmt:hop.got, via:hop.via+" → mint", hop:hop};
+        if(out>0n){
+          const limited=lbMintClosed(out, quota);
+          if(!limited) mint={out:out, assetAmt:hop.got, via:hop.via+" → mint", hop:hop};
+          else if(quota!=null && quota>0n){
+            let fitAsset=hop.got*quota/out;
+            let mintPay=amt*fitAsset/hop.got;
+            if(fitAsset>0n && mintPay>0n && mintPay<amt){
+              let fitOut=await cur.vr.previewMint(fitAsset);
+              if(fitOut>quota && fitOut>0n){
+                fitAsset=fitAsset*quota/fitOut; mintPay=amt*fitAsset/hop.got; fitOut=fitAsset>0n?await cur.vr.previewMint(fitAsset):0n;
+                if(fitOut>quota && fitOut>0n){ fitAsset=fitAsset*quota/fitOut; mintPay=amt*fitAsset/hop.got; fitOut=fitAsset>0n?await cur.vr.previewMint(fitAsset):0n; }
+              }
+              const rest=amt-mintPay;
+              const restSwap=(fitOut>0n && fitOut<=quota && rest>0n) ? await quoteBestSwap(pay.addr, got.addr, rest, {nativeIn:!!pay.native, nativeOut:!!got.native, noVaults:true}) : null;
+              if(restSwap && restSwap.got>0n){
+                mint={out:fitOut+restSwap.got, partOut:fitOut, restOut:restSwap.got, assetAmt:fitAsset, via:"Mint leftover epoch, then swap", hop:hop, split:true, mintPay:mintPay, swapPay:rest, restSwap:restSwap};
+              }
+            }
+          }
+          if(!mint) mint={out:out, assetAmt:hop.got, via:hop.via+" → mint", hop:hop, closed:!!limited};
+        }
       }catch(_){}
     }
   }
@@ -6092,6 +6948,8 @@ async function quoteBestRoute(){
     if($("brRowSwap")) $("brRowSwap").classList.remove("pick");
     if($("brWhy")) $("brWhy").textContent=emptyWhy;
     window._lb=null;
+    brPaintDetail(null);
+    bindBrSlip();
     if(btn){
       btn.disabled=!!account;
       btn.textContent=account?(brDir==="in"?("Get "+cur.cfg.token):("Out to "+(got?got.sym:"PLS"))):"Connect wallet";
@@ -6108,10 +6966,10 @@ async function quoteBestRoute(){
   if(!alive()) return null;
   let mint=null, swap=null;
   if(brDir==="in"){
-    const q=await lbQuoteIn(pay, got, amt, asset);
+    const q=await lbQuoteIn(pay, got, amt, asset, quota);
     if(!q || !alive()) return null;
     mint=q.mint; swap=q.swap;
-    if(mint && lbMintClosed(mint.out, quota)) mint={out:0n, closed:true, via:mint.via||"Mint"};
+    if(mint && !mint.split && lbMintClosed(mint.out, quota)) mint={out:0n, closed:true, via:mint.via||"Mint"};
   }else{
     const directP=quoteBestSwap(pay.addr, got.addr, amt, {nativeOut:!!got.native});
     let assetOut=0n, fee=0n;
@@ -6121,17 +6979,18 @@ async function quoteBestRoute(){
     else if(assetOut>0n){
       let hop=null;
       try{ hop=await quoteBestSwap(asset.addr, got.addr, assetOut, {nativeOut:!!got.native}); }catch(_){}
-      if(hop && hop.got>0n) mint={out:hop.got, via:"Redeem → "+brVia(hop.via), hop:hop, assetOut:assetOut, fee:fee};
+      if(hop && hop.got>0n){
+        const hopLbl=brVia(hop.via).replace(/^PulseX v2 · /,"").replace(/^StrategySwap · /,"");
+        mint={out:hop.got, via:"Redeem → "+hopLbl, hop:hop, assetOut:assetOut, fee:fee};
+      }
     }
     try{ const sw=await directP; if(sw && sw.got>0n) swap=sw; }catch(_){}
     if(!alive()) return null;
   }
-  const mintOk=mint && !mint.closed && mint.out>0n;
-  const mintOut=mintOk?mint.out:0n;
-  const swapOut=swap&&swap.got>0n?swap.got:0n;
-  const useMint=mintOut>swapOut;
-  const useSwap=swapOut>0n && !useMint;
-  const winAmt=useMint?mintOut:(useSwap?swapOut:0n);
+  const gasPriceWei=await brGetGasPrice();
+  if(!alive()) return null;
+  const _w=brWinner(mint, swap, {gasPriceWei, pay, got, amt, dir:brDir});
+  const mintOut=_w.mintOut, swapOut=_w.swapOut, swapNearTie=_w.swapNearTie, useMint=_w.useMint, useSwap=_w.useSwap, winAmt=_w.winAmt;
   brShow("brMintName", mint && mint.via ? brVia(mint.via) : (brDir==="in"?"Mint":"Redeem"));
   brShow("brSwapName", swap && swap.via ? brVia(swap.via) : "Swap");
   brShow("brMintOut", mint ? (mint.closed ? "Epoch full" : brMoney(mint.out, got.dec, got.sym)) : "no path");
@@ -6140,21 +6999,46 @@ async function quoteBestRoute(){
   if($("brRowSwap")) $("brRowSwap").classList.toggle("pick", useSwap);
   if($("brOutAmt")) $("brOutAmt").value=winAmt>0n ? commaNum(ethers.formatUnits(winAmt, got.dec), 6) : "";
   paintBrUsd(pay, amt, got, winAmt);
-  const min=winAmt>0n ? brSlipMin(winAmt) : 0n;
+  const _uDrop=brUsdDropInfo(null);
+  let effBps=brSlipBps;
+  if(brSlipAuto){
+    const _hasVault=sw=>!!(sw && sw.engineSteps && sw.engineSteps.some(s=>s && s.router && s.router.kind===4));
+    if(useSwap && swap){
+      effBps=brComputeRouteSlip(swap, true, brSlipBps);
+      if(swap.impactTotal==null && !_hasVault(swap) && _uDrop && _uDrop.pct>=1) effBps=80;
+    }else if(useMint && mint){
+      if(mint.split) effBps=80;
+      else if(mint.hop) effBps=brComputeRouteSlip(mint.hop, true, brSlipBps);
+      else effBps=30;
+    }
+  }
+  const _effMin=a=>a>0n?a*BigInt(10000-effBps)/10000n:0n;
+  const min=winAmt>0n ? (useMint && mint && mint.split ? _effMin(mint.partOut)+_effMin(mint.restOut) : _effMin(winAmt)) : 0n;
   brShow("brMin", min>0n ? usdJoin(fmt(min, got.dec, 4)+" "+got.sym, got.sym, Number(ethers.formatUnits(min, got.dec))) : "—");
   let why="";
   if(useMint){
-    const extra=swapOut>0n ? " That is "+fmt(mintOut-swapOut, got.dec, 4)+" "+got.sym+" more than the swap." : " No swap path quoted.";
+    const extra=swapOut>0n
+      ? (swap && swap.ps
+        ? " Multi-step plan pays +"+_w.netDiffPct.toFixed(2)+"% more "+(_w.fallback?"":"after estimated gas.")
+        : " That is "+fmt(mintOut-swapOut, got.dec, 4)+" "+got.sym+" more than the swap.")
+      : " No swap path quoted.";
     why=(brDir==="in"?"Mint returns more "+got.sym+". ":"Redeem returns more "+got.sym+". ")+brVia(mint.via||"")+"."+extra;
   }else if(useSwap){
-    const extra=mint && mint.closed
-      ? " This size is over the mint left this epoch."
-      : mintOut>0n && swapOut>mintOut
-        ? " That is "+fmt(swapOut-mintOut, got.dec, 4)+" "+got.sym+" more than "+(brDir==="in"?"minting":"redeeming")+"."
-        : mintOut>0n
-          ? " Same amount as "+(brDir==="in"?"minting":"redeeming")+". The swap is one signature, so it is selected."
-          : "";
-    why="Swap returns more "+got.sym+". "+brVia(swap.via||"")+"."+extra;
+    const _savedPls=_w.deltaGasWei>0n ? (Number(_w.deltaGasWei)/1e18) : 0;
+    const _savedPlsTxt=_savedPls>=100?commaNum(_savedPls.toFixed(0),0):_savedPls>=1?_savedPls.toFixed(2):_savedPls.toFixed(4);
+    const _gapPct=_w.gasTilted ? _w.netDiffPct : _w.rawDiffPct;
+    const _gapTxt=_gapPct<0.01?"<0.01%":_gapPct.toFixed(2)+"%";
+    const _sigTxt=(pay && !pay.native)?"2 signatures with approval":"1 transaction";
+    const extra=swapNearTie
+      ? " "+_sigTxt+", within "+_gapTxt+" of the multi-step plan"+(_savedPls>0?" (saves ~"+_savedPlsTxt+" PLS in est. gas)":"")+"."
+      : mint && mint.closed
+        ? " This size is over the mint left this epoch."
+        : mintOut>0n && swapOut>mintOut
+          ? " That is "+fmt(swapOut-mintOut, got.dec, 4)+" "+got.sym+" more than "+(brDir==="in"?"minting":"redeeming")+"."
+          : mintOut>0n
+            ? " Same amount as "+(brDir==="in"?"minting":"redeeming")+". The swap is one signature, so it is selected."
+            : "";
+    why=(swapNearTie?"StrategySwap selected — ":"Swap returns more "+got.sym+". ")+brVia(swap.via||"")+(swapNearTie?" —":".")+extra;
   }else if(mint && mint.closed){
     why="The mint quota is full for this size, and no swap path quoted. Try a smaller amount or wait for the epoch.";
   }else why="No route quoted for this pair.";
@@ -6167,22 +7051,30 @@ async function quoteBestRoute(){
   if(!alive()) return null;
   const plan=winAmt>0n ? {
     dir:brDir,
-    kind:useMint?(brDir==="in"?"mint":"redeem"):"swap",
+    kind:useMint?(mint.split?"split":(brDir==="in"?"mint":"redeem")):"swap",
     pay:pay, got:got, amt:amt, out:winAmt, min:min, asset:asset,
     hop:useMint && mint ? mint.hop : null,
     wrap:!!(useMint && mint && mint.wrap),
     direct:!!(useMint && mint && mint.direct),
     assetAmt:useMint && mint ? (mint.assetAmt||0n) : 0n,
     assetOut:useMint && mint ? (mint.assetOut||0n) : 0n,
+    mintPay:useMint && mint && mint.split ? (mint.mintPay||0n) : 0n,
+    swapPay:useMint && mint && mint.split ? (mint.swapPay||0n) : 0n,
+    restSwap:useMint && mint && mint.split ? mint.restSwap : null,
     swap:useMint ? null : swap,
+    gasWei:_w.winGasWei||0n,
     quota:quota,
+    effBps:effBps,
     quotedAt:Date.now()
   } : null;
   window._lb=plan;
+  bindBrSlip(effBps);
+  brPaintDetail(plan, effBps, brSlipAuto);
   try{ await psStampAllow(plan); }catch(_){}
   if(btn){
     if(!account) btn.textContent="Connect wallet";
     else if(short) btn.textContent="Not enough "+pay.sym;
+    else if(plan && plan.kind==="split") btn.textContent="Mint epoch, then swap";
     else if(plan && plan.kind==="mint") btn.textContent="Mint "+cur.cfg.token;
     else if(plan && plan.kind==="redeem") btn.textContent=plan.hop?"Redeem, then swap":"Redeem for "+got.sym;
     else if(plan) btn.textContent=brDir==="in"?("Swap for "+cur.cfg.token):("Swap to "+got.sym);
@@ -6193,7 +7085,7 @@ async function quoteBestRoute(){
 }
 function lbPlanReady(){
   const s=window._lb;
-  if(!s || !(s.amt>0n) || !s.pay || !s.got || !s.quotedAt || Date.now()-s.quotedAt>45000) return null;
+  if(!s || !(s.amt>0n) || !s.pay || !s.got || !s.quotedAt || Date.now()-s.quotedAt>15000) return null;
   if(s.dir && s.dir!==brDir) return null;
   const raw=cleanNum($("brInAmt") && $("brInAmt").value);
   let amt=null;
@@ -6248,6 +7140,59 @@ async function execBestRoute(){
         setBrStatus("Swapping "+s.pay.sym+" → "+s.got.sym+"…");
         if(btn) btn.textContent="Confirm swap";
         await lbDoSwap(s.swap, s.amt, s.min, s.pay, s.got);
+        done=true;
+      }else if(s.kind==="split"){
+        let assetAmt=s.mintPay;
+        if(s.wrap){
+          setBrStatus("Wrapping PLS…");
+          if(btn) btn.textContent="Confirm wrap";
+          await psHandoff("Switch back, then confirm the wrap.");
+          const w=new ethers.Contract(WPLS, WPLS_ABI, signer);
+          const txw=await w.deposit({value:s.mintPay});
+          await txw.wait();
+        }else if(s.hop){
+          setBrStatus("Swapping "+s.pay.sym+" → "+s.asset.sym+" (epoch leg)…");
+          if(btn) btn.textContent="Confirm swap";
+          const before=await lbBag(s.asset);
+          const hopLeg=await quoteBestSwap(s.pay.addr, s.asset.addr, s.mintPay, {nativeIn:!!s.pay.native});
+          if(!hopLeg || !(hopLeg.got>0n)) throw new Error("Epoch leg quote failed.");
+          await lbDoSwap(hopLeg, s.mintPay, brSlipMin(hopLeg.got), s.pay, s.asset);
+          const after=await lbBagAfter(s.asset, before);
+          assetAmt=after>before?after-before:0n;
+          if(assetAmt<=0n) throw new Error("No "+s.asset.sym+" received for epoch leg.");
+        }
+        let q=s.quota;
+        try{ q=await cur.vr.mintQuotaRemaining(); }catch(_){}
+        let expect=await cur.vr.previewMint(assetAmt);
+        if(lbMintClosed(expect, q) && q>0n && expect>0n){
+          assetAmt=assetAmt*q/expect; expect=await cur.vr.previewMint(assetAmt);
+          if(lbMintClosed(expect, q) && q>0n && expect>0n){
+            assetAmt=assetAmt*q/expect; expect=await cur.vr.previewMint(assetAmt);
+          }
+        }
+        if(expect>0n && !lbMintClosed(expect, q)){
+          await lbApprove(s.asset.addr, cur.cfg.vault, assetAmt, s.asset.sym);
+          const minMint=brSlipMin(expect);
+          setBrStatus("Minting leftover epoch…");
+          if(btn) btn.textContent="Confirm mint";
+          await psHandoff("Switch back, then confirm the mint.");
+          const txm=await cur.vault.mint(assetAmt, minMint);
+          await txm.wait();
+        }
+        let remAmt=s.swapPay;
+        if(s.pay && s.pay.native){
+          const bal=await lbBag({native:true});
+          const gas=ethers.parseEther("50");
+          const room=bal>gas?bal-gas:0n;
+          if(room<remAmt) remAmt=room;
+        }
+        if(remAmt>0n){
+          setBrStatus("Swapping remainder "+s.pay.sym+" → "+s.got.sym+"…");
+          if(btn) btn.textContent="Confirm swap";
+          const remSw=await quoteBestSwap(s.pay.addr, s.got.addr, remAmt, {nativeIn:!!s.pay.native, nativeOut:!!s.got.native, noVaults:true});
+          if(!remSw || !(remSw.got>0n)) throw new Error("Remainder swap quote failed. Earlier tokens stay in this wallet.");
+          await lbDoSwap(remSw, remAmt, brSlipMin(remSw.got), s.pay, s.got);
+        }
         done=true;
       }else if(s.kind==="mint"){
         if(s.direct && !s.wrap && !s.hop && s.min>0n){
@@ -6316,11 +7261,13 @@ async function execBestRoute(){
           const after=await lbBagAfter(s.asset, before);
           const gotAsset=after>before?after-before:0n;
           if(gotAsset<=0n) throw new Error("Redeemed, but the "+s.asset.sym+" was not seen yet. It may still be in this wallet.");
+          const hop=await quoteBestSwap(s.asset.addr, s.got.addr, gotAsset, {nativeOut:!!s.got.native});
+          if(!hop || !(hop.got>0n)) throw new Error(s.asset.sym+" is in this wallet. No swap path to "+s.got.sym+".");
           setBrStatus("Swapping "+s.asset.sym+" → "+s.got.sym+"…");
           if(btn) btn.textContent="Confirm swap";
-          const minOut=s.hop.got>0n ? brSlipMin(s.hop.got*gotAsset/assetOut) : 0n;
+          const minOut=brSlipMin(hop.got);
           if(minOut<=0n) throw new Error(s.asset.sym+" is in this wallet. The swap floor was empty.");
-          await lbDoSwap(s.hop, gotAsset, minOut, s.asset, s.got);
+          await lbDoSwap(hop, gotAsset, minOut, s.asset, s.got);
         }
         done=true;
         }
@@ -6539,6 +7486,12 @@ async function paintPxDeal(pay, got, amt, route){
   }else if(impact!=null && impact>pxSlipBps/100){
     if(warn) warn.textContent="Impact "+impact.toFixed(1)+"% is larger than your "+(pxSlipBps/100)+"% slip buffer. Cut the size or you take the quoted (worse) price.";
     if(btn && account) btn.textContent="Swap anyway · "+impact.toFixed(1)+"% impact";
+  }else if(impact!=null && impact>5){
+    if(warn) warn.textContent="High price impact ("+impact.toFixed(1)+"%) on a thin launch pool. Try a smaller size.";
+    if(btn && account) btn.textContent="Swap anyway · "+impact.toFixed(1)+"% impact";
+  }else if(impact!=null && impact>=1){
+    if(warn) warn.textContent="Moderate price impact ("+impact.toFixed(1)+"%). Check size before signing; quotes refresh every 15s.";
+    if(btn && account) btn.textContent="Swap on PulseX";
   }else{
     if(warn) warn.textContent="New launch pools are often thin. Check impact before you sign.";
     if(btn && account) btn.textContent="Swap on PulseX";
@@ -6951,7 +7904,7 @@ $("pxRemBtn") && ($("pxRemBtn").onclick=async()=>{
           if(pos.qualified && pos.pending>0n){
             setPxStatus("Claiming LP rewards first so they aren’t forfeited…");
             await psHandoff("Switch back, then confirm the claim.");
-            const txC=await c.claim(s.pair, {gasLimit:3_500_000n});
+            const txC=await c.claim(s.pair, {gasLimit:4_200_000n});
             await txC.wait();
           }
         }
@@ -12343,10 +13296,11 @@ if($("hhNext")) $("hhNext").onclick=()=>{ hhEnsurePage(hhPage+1); };
       $("dlLink").onclick = (e)=>{
         e.preventDefault();
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([buf], {type:"text/html"}));
-        a.download = (location.pathname.split("/").pop() || "launcher").replace(/\.html?$/,"") + ".html";
+        const u = URL.createObjectURL(new Blob([buf], {type:"text/html"}));
+        a.href = u;
+        a.download = "launcher.html";
         a.click();
-        URL.revokeObjectURL(a.href);
+        setTimeout(() => URL.revokeObjectURL(u), 1000);
       };
     }catch(e){
       $("fileHash").textContent = "unavailable (fetch blocked)";
@@ -12390,10 +13344,10 @@ async function hhParentK(read){
     const items = await hhTransfersOf(account, ps).catch(()=>[]);
     const led = await hhLedgerFor(items, account, read, ps, acts);
     const sent = (led.sent[String(cur.cfg.vault).toLowerCase()] || []).slice();
-    /* Mints through the launch router (0x1f3e…): PLSstr goes to the router, then to the vault in the same tx. */
-    const ROUTER = "0x1f3ef0bf7fe0c6bebd0ba1503734f87014dba5e5";
+    /* Mints through the launch factory (0x1f3e…): PLSstr goes to the factory, then to the vault in the same tx. */
+    const FACTORY_REF = "0x1f3ef0bf7fe0c6bebd0ba1503734f87014dba5e5";
     const myMints = (await hhOwnActs(read, cur.cfg.vault, account).catch(()=>[]) || []).filter(e => e.tokens > 0n).map(e => e.block);
-    (led.sent[ROUTER] || []).forEach(function(L){ if(myMints.some(b => Math.abs(b - (L.depBlock||0)) <= 2)) sent.push(L); });
+    (led.sent[FACTORY_REF] || []).forEach(function(L){ if(myMints.some(b => Math.abs(b - (L.depBlock||0)) <= 2)) sent.push(L); });
     let cost = 0, back = 0;
     for(const L of sent){
       const atDeposit = L.depBlock ? await hhBptAt(read, ps, L.depBlock) : null;

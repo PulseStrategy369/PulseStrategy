@@ -95,8 +95,10 @@ contract LPFeeShare is ReentrancyGuard {
     uint256 public constant DURATION   = 30 days;
     uint256 public constant MAX_BOOST  = 6;
     uint256 public constant MIN_LP_BPS = 1; // 1 / 10_000 = 0.01% of pair LP supply
+    uint256 public constant MIN_ADD_BPS = 100; // 100 / 10_000 = 1% min increase to blend hold clock (blocks dust griefing)
     uint256 public constant NUDGE      = 50;
-    uint256 private constant WAD       = 1e18;
+    uint256 private constant RATE      = 1e18;
+    uint256 private constant ACC       = 1e36; // 1e18 extra precision over RATE for 8-decimal reward tokens
     uint256 private constant NUDGE_GAS = 200_000;
 
     address public constant PROTOCOL_FEE     = 0x3E5a5764EBd24d8142638366d4c5674D86c2EC64;
@@ -197,13 +199,13 @@ contract LPFeeShare is ReentrancyGuard {
         Pool storage p = pools[pair];
         if (p.totalEligible == 0) return p.rewardPerTokenStored;
         uint256 dt = lastTimeRewardApplicable(pair) - p.lastUpdateTime;
-        return p.rewardPerTokenStored + (dt * p.rewardRate * WAD) / p.totalEligible;
+        return p.rewardPerTokenStored + (dt * p.rewardRate * (ACC / RATE)) / p.totalEligible;
     }
 
     function earned(address pair, address account) public view returns (uint256) {
         if (blocked(pair, account)) return 0;
         User storage u = users[pair][account];
-        if (!u.qualified) return 0;
+        if (!u.qualified) return u.rewards;
         return _accrued(pair, account);
     }
 
@@ -211,7 +213,7 @@ contract LPFeeShare is ReentrancyGuard {
     function _accrued(address pair, address account) internal view returns (uint256) {
         User storage u = users[pair][account];
         if (!u.qualified) return u.rewards;
-        return (u.weight * (rewardPerToken(pair) - u.rewardPerTokenPaid)) / WAD + u.rewards;
+        return (u.weight * (rewardPerToken(pair) - u.rewardPerTokenPaid)) / ACC + u.rewards;
     }
 
     function position(address pair, address account)
@@ -314,7 +316,7 @@ contract LPFeeShare is ReentrancyGuard {
         if (blocked(pair, msg.sender)) revert Blocked();
         _checkpoint(pair, msg.sender);
         User storage u = users[pair][msg.sender];
-        if (!u.qualified) revert NotEligible();
+        if (!u.qualified && u.rewards == 0) revert NotEligible();
         uint256 amt = u.rewards;
         if (amt == 0) revert NothingToClaim();
         u.rewards = 0;
@@ -330,8 +332,9 @@ contract LPFeeShare is ReentrancyGuard {
         if (len == 1 && hs[0] == msg.sender) return;
         uint256 i = syncCursor[pair];
         if (i >= len) i = 0;
+        uint256 todo = len < NUDGE ? len : NUDGE;
         uint256 scanned;
-        while (scanned < NUDGE && gasleft() > NUDGE_GAS && hs.length > 0) {
+        while (scanned < todo && gasleft() > NUDGE_GAS && hs.length > 0) {
             if (i >= hs.length) i = 0;
             uint256 n = hs.length;
             address a = hs[i];
@@ -411,11 +414,11 @@ contract LPFeeShare is ReentrancyGuard {
 
     function _notify(Pool storage p, uint256 amount) internal {
         uint256 leftover = block.timestamp < p.periodFinish
-            ? (p.periodFinish - block.timestamp) * p.rewardRate
+            ? ((p.periodFinish - block.timestamp) * p.rewardRate) / RATE
             : 0;
         uint256 toStream = leftover + p.queued + amount;
-        p.rewardRate = toStream / DURATION;
-        p.queued = toStream % DURATION;
+        p.rewardRate = (toStream * RATE) / DURATION;
+        p.queued = toStream - (p.rewardRate * DURATION) / RATE;
         p.periodFinish = block.timestamp + DURATION;
         p.lastUpdateTime = block.timestamp;
     }
@@ -424,7 +427,7 @@ contract LPFeeShare is ReentrancyGuard {
         if (p.totalEligible != 0) return;
         if (p.rewardRate == 0) return;
         uint256 leftover = block.timestamp < p.periodFinish
-            ? (p.periodFinish - block.timestamp) * p.rewardRate
+            ? ((p.periodFinish - block.timestamp) * p.rewardRate) / RATE
             : 0;
         p.queued += leftover;
         p.rewardRate = 0;
@@ -441,7 +444,7 @@ contract LPFeeShare is ReentrancyGuard {
     function _recycle(Pool storage p, uint256 amt) internal {
         if (amt == 0) return;
         if (p.totalEligible == 0) p.queued += amt;
-        else p.rewardPerTokenStored += (amt * WAD) / p.totalEligible;
+        else p.rewardPerTokenStored += (amt * ACC) / p.totalEligible;
     }
 
     function _checkpoint(address pair, address account) internal {
@@ -502,16 +505,24 @@ contract LPFeeShare is ReentrancyGuard {
             return;
         }
 
-        if (live > stored) {
+        if (live > stored && msg.sender == account) {
             uint256 added = live - stored;
-            u.joinedAt = (stored * u.joinedAt + added * block.timestamp) / live;
-            emit Increased(pair, account, stored, live);
-            u.lp = live;
-            stored = live;
+            if (added * 10_000 >= stored * MIN_ADD_BPS) {
+                uint256 maxAge = MAX_BOOST * QUALIFY;
+                uint256 effectiveJoined = (block.timestamp > u.joinedAt && block.timestamp - u.joinedAt > maxAge)
+                    ? block.timestamp - maxAge
+                    : u.joinedAt;
+                u.joinedAt = (stored * effectiveJoined + added * block.timestamp) / live;
+                emit Increased(pair, account, stored, live);
+                u.lp = live;
+                stored = live;
+                if (u.qualified && block.timestamp < u.joinedAt + QUALIFY) {
+                    u.qualified = false;
+                }
+            }
         }
 
         if (!u.qualified && stored > 0 && u.joinedAt != 0 && block.timestamp >= u.joinedAt + QUALIFY) {
-            u.rewards = 0;
             u.rewardPerTokenPaid = p.rewardPerTokenStored;
             u.qualified = true;
             _track(pair, account);
@@ -519,6 +530,7 @@ contract LPFeeShare is ReentrancyGuard {
         }
 
         _applyWeight(pair, account);
+        _flushEmpty(p);
         if (u.qualified) _kick(p);
     }
 }
