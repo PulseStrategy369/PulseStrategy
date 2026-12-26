@@ -603,6 +603,7 @@ Backed by staked PLS & HEX.</div>
     <h2>Burned cards<small id="holdBurnedBlurb" style="display:block;font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--mut);margin-top:4px;font-weight:400">Each line is a card this wallet already burned, and the PLSstr that burn paid.</small></h2>
     <div id="holdBurned"><p class="note">No burns from this wallet in the scanned blocks.</p></div>
     <p class="note" id="holdClaimedTotal" style="margin-top:10px"></p>
+    <div class="pager" id="burnedPager"></div>
   </section>
 
   <section class="card">
@@ -3975,7 +3976,7 @@ function paintHoldView(st, cards, burned, feed, whoLabel){
   window._burnById={};
   if(bl){
     if(!burned.length){
-      bl.innerHTML='<p class="note">'+(window._vnftActDone?"No burns from this wallet yet.":"No burns in the loaded pages. Older burns load from Your recent activity.")+'</p>';
+      bl.innerHTML='<p class="note">'+(window._vnftActDone?"No burns from this wallet yet.":"No burns in the loaded blocks. Tap Older to scan further back.")+'</p>';
     }else{
       var rows=burned.map(function(b){
         return '<tr><td>'+(fmtWhen(b.ts)||"—")+'</td><td class="r'+b.tier+'">'+RARE[b.tier]+' #'+b.num+(b.firstEd?' · 1st Edition':'')+'</td><td>'+(activeScenes()[b.scene]||"")+'</td><td>mint '+String(b.id)+'</td><td>'+num(b.paid)+' PLSstr</td><td>'+burnViewBtn(b)+'</td></tr>';
@@ -3985,7 +3986,8 @@ function paintHoldView(st, cards, burned, feed, whoLabel){
     }
   }
   var paid=burned.reduce(function(a,b){ return a+(b.paid||0); },0);
-  if($("holdClaimedTotal")) $("holdClaimedTotal").textContent=burned.length?("Loaded burns have paid out "+num(paid)+" PLSstr across "+burned.length+" card"+(burned.length===1?"":"s")+(window._vnftActDone?"":" · older pages are not loaded yet")+"."):"";
+  if($("holdClaimedTotal")) $("holdClaimedTotal").textContent=burned.length?("Loaded burns have paid out "+num(paid)+" PLSstr across "+burned.length+" card"+(burned.length===1?"":"s")+(window._vnftActDone?"":" · older blocks are not loaded yet")+"."):"";
+  if(typeof renderBurnedPager==="function") renderBurnedPager();
 
   var fl=$("holdFeed");
   if(fl && feed.length){
@@ -4139,6 +4141,9 @@ async function fillYourFeed(c){
     done=!!acts.done;
     lo=Number(acts.lo)||0;
     floor=Number(acts.floor)||0;
+    window._vnftActDone=done;
+    window._vnftActLo=lo;
+    window._vnftActFloor=floor;
     var headN=acts.head||0, headTs=acts.headTs||0;
     (acts.rows||[]).forEach(function(r){
       var ts=r.bn&&headTs&&headN?headTs-(headN-r.bn)*10:0;
@@ -4164,6 +4169,7 @@ async function fillYourFeed(c){
   if(!pager) return;
   var older=actPage<pages-1 || window._actMore;
   var newer=actPage>0;
+  if(typeof renderBurnedPager==="function") renderBurnedPager();
   if(!older && !newer){ pager.innerHTML=""; return; }
   pager.innerHTML='<button type="button" class="btn ghost" data-act="-1"'+(newer?"":" disabled")+'>Newer</button><span>Page '+(actPage+1)+'</span><button type="button" class="btn ghost" data-act="1"'+(older?"":" disabled")+'>Older</button>';
 }
@@ -4183,15 +4189,87 @@ async function actTurn(dir){
   }
   if(!window._actMore) return;
   window._actBusy=true;
+  if(typeof renderBurnedPager==="function") renderBurnedPager();
+  var acts=null;
   try{
     window._actBag=null;
     var before=feed.length;
-    await vnftOwnActs(reader(), true);
-    var acts=window._actBag&&window._actBag.data;
+    var c=reader();
+    acts=await vnftOwnActs(c, true);
     if(acts && (acts.rows||[]).length>before) actPage++;
+    if(acts) await syncBurnedFromActs(c, acts);
   }catch(e){}
   window._actBusy=false;
+  renderBurnedPager(acts);
   fillYourFeed(reader());
+}
+function renderBurnedPager(acts){
+  var el=$("burnedPager");
+  if(!el) return;
+  if(!account || !live()){ el.innerHTML=""; return; }
+  if(acts){
+    window._vnftActDone=!!(acts.done || (acts.floor && acts.lo && Number(acts.lo)<=Number(acts.floor)));
+    window._vnftActLo=Number(acts.lo)||0;
+    window._vnftActFloor=Number(acts.floor)||0;
+  }
+  var lo=Number(window._vnftActLo)||0;
+  var floor=Number(window._vnftActFloor)||0;
+  var done=!!(window._vnftActDone || (floor && lo && lo<=floor));
+  var busy=!!window._actBusy;
+  var status=busy?"Scanning further back…":(done?"All blocks scanned":(lo>0?"Scanned back to #"+lo.toLocaleString("en-US"):"Older blocks not loaded yet"));
+  var label=busy?"Loading older…":"Older";
+  var dis=(busy || done)?" disabled":"";
+  el.innerHTML='<span>'+status+'</span><button type="button" class="btn ghost" data-burn-more="1"'+dis+'>'+label+'</button>';
+}
+async function syncBurnedFromActs(c, acts){
+  if(!acts) return;
+  var headN=acts.head||0, headTs=acts.headTs||0;
+  if(isCD()){
+    var actMine=(acts.rows||[]).filter(function(r){ return r.k==="burn"; }).map(function(r){
+      var ts=r.bn&&headTs&&headN?headTs-(headN-r.bn)*10:0;
+      return {kind:"burn", id:r.id, n:r.n, who:String(account||"").toLowerCase(), bn:r.bn, ts:ts};
+    });
+    await paintCdBurned(c, actMine);
+    return;
+  }
+  var burned=[];
+  (acts.rows||[]).forEach(function(r){
+    if(r.k!=="burn") return;
+    var ts=r.bn&&headTs&&headN?headTs-(headN-r.bn)*10:0;
+    burned.push({id:r.id, tier:r.tier||0, num:r.num||0, scene:r.scene||0, firstEd:!!r.first, paid:r.paid||0, ts:ts, tx:r.tx||""});
+  });
+  burned.sort(function(a,b){ return b.ts-a.ts; });
+  var bl=$("holdBurned");
+  window._burnById={};
+  if(bl){
+    if(!burned.length){
+      bl.innerHTML='<p class="note">'+(window._vnftActDone?"No burns from this wallet yet.":"No burns in the loaded blocks. Tap Older to scan further back.")+'</p>';
+    }else{
+      var rows=burned.map(function(b){
+        return '<tr><td>'+(fmtWhen(b.ts)||"—")+'</td><td class="r'+b.tier+'">'+RARE[b.tier]+' #'+b.num+(b.firstEd?' · 1st Edition':'')+'</td><td>'+(activeScenes()[b.scene]||"")+'</td><td>mint '+String(b.id)+'</td><td>'+num(b.paid)+' PLSstr</td><td>'+burnViewBtn(b)+'</td></tr>';
+      }).join("");
+      bl.innerHTML='<table><thead><tr><th>When</th><th>Card</th><th>Scene</th><th>Pull</th><th>This burn paid</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+      wireBurnViews();
+    }
+  }
+  var paid=burned.reduce(function(a,b){ return a+(b.paid||0); },0);
+  if($("holdClaimedTotal")) $("holdClaimedTotal").textContent=burned.length?("Loaded burns have paid out "+num(paid)+" PLSstr across "+burned.length+" card"+(burned.length===1?"":"s")+(window._vnftActDone?"":" · older blocks are not loaded yet")+"."):"";
+}
+async function loadOlderBurns(){
+  if(window._actBusy || !account || !live()) return;
+  if(window._vnftActDone) return;
+  window._actBusy=true;
+  renderBurnedPager();
+  var acts=null;
+  var c=reader();
+  try{
+    window._actBag=null;
+    acts=await vnftOwnActs(c, true);
+    if(acts) await syncBurnedFromActs(c, acts);
+  }catch(e){}
+  window._actBusy=false;
+  renderBurnedPager(acts);
+  try{ await fillYourFeed(c); }catch(e){}
 }
 function seenKey(){
   if(!live()) return "";
@@ -4219,12 +4297,14 @@ async function paintCdBurned(c, mine){
   if(!account){
     box.innerHTML='<p class="note">Connect a wallet to see the cards it burned.</p>';
     if($("holdClaimedTotal")) $("holdClaimedTotal").textContent="";
+    if(typeof renderBurnedPager==="function") renderBurnedPager();
     return;
   }
   var burns=(mine||[]).filter(function(ev){ return ev.kind==="burn" && account && ev.who===account.toLowerCase(); });
   if(!burns.length){
-    box.innerHTML='<p class="note">'+(window._vnftActDone?"No burned cards from this wallet yet.":"No burns in the loaded pages. Older burns load from Your recent activity.")+'</p>';
+    box.innerHTML='<p class="note">'+(window._vnftActDone?"No burned cards from this wallet yet.":"No burns in the loaded blocks. Tap Older to scan further back.")+'</p>';
     if($("holdClaimedTotal")) $("holdClaimedTotal").textContent="";
+    if(typeof renderBurnedPager==="function") renderBurnedPager();
     return;
   }
   var by={};
@@ -4264,7 +4344,8 @@ async function paintCdBurned(c, mine){
   box.innerHTML='<table><thead><tr><th>When</th><th>Card</th><th>Scene</th><th>Pull</th><th>This burn paid</th><th></th></tr></thead><tbody>'+body+'</tbody></table>';
   wireBurnViews();
   var paid=rows.reduce(function(a,b){ return a+(b.paid||0); },0);
-  if($("holdClaimedTotal")) $("holdClaimedTotal").textContent="Loaded burns have paid out "+num(paid)+" HEXstr across "+rows.length+" card"+(rows.length===1?"":"s")+(window._vnftActDone?"":" · older pages are not loaded yet")+".";
+  if($("holdClaimedTotal")) $("holdClaimedTotal").textContent="Loaded burns have paid out "+num(paid)+" HEXstr across "+rows.length+" card"+(rows.length===1?"":"s")+(window._vnftActDone?"":" · older blocks are not loaded yet")+".";
+  if(typeof renderBurnedPager==="function") renderBurnedPager();
 }
 async function loadHoldCD(){
   var holdSet=setId, holdAddr=addr;
@@ -6091,6 +6172,8 @@ document.body.addEventListener("click", function(ev){
   if(tabBtn){ showVnftTab(tabBtn.getAttribute("data-t")); return; }
   var actBtn=ev.target.closest("[data-act]");
   if(actBtn && !actBtn.disabled){ actTurn(Number(actBtn.getAttribute("data-act"))||0); return; }
+  var burnMore=ev.target.closest("[data-burn-more]");
+  if(burnMore && !burnMore.disabled){ loadOlderBurns(); return; }
   var sortBtn=ev.target.closest("[data-hsort]");
   if(sortBtn){
     holdSort=sortBtn.getAttribute("data-hsort")||"newest";
