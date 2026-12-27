@@ -61,9 +61,9 @@ https://repo.sourcify.dev/369/0x1F3Ef0bf7fE0c6bEBD0ba1503734F87014dBa5e5
 LP REWARDS
 
 LPFee rewards:
-https://scan.mypinata.cloud/ipfs/bafybeienxyoyrhn5tswclvd3gdjy5mtkkwmu37aqtml6onbf7xnb3o22pe/#/address/0x0f177F0E881FB3237CA4Cf90fB9B71389B503fAD?tab=contract
+https://scan.mypinata.cloud/ipfs/bafybeienxyoyrhn5tswclvd3gdjy5mtkkwmu37aqtml6onbf7xnb3o22pe/#/address/0xEfF4a05F7eB5b3cb19F48B4F2D0D2704fC38AD2f?tab=contract
 
-https://repo.sourcify.dev/369/0x0f177F0E881FB3237CA4Cf90fB9B71389B503fAD
+https://repo.sourcify.dev/369/0xEfF4a05F7eB5b3cb19F48B4F2D0D2704fC38AD2f
 
 
 
@@ -84,6 +84,6 @@ https://repo.sourcify.dev/369/0x683105c4423bc6c88cF378fea518Af7e79e69532
 STRATEGYSWAP
 
 Router:
-https://scan.mypinata.cloud/ipfs/bafybeienxyoyrhn5tswclvd3gdjy5mtkkwmu37aqtml6onbf7xnb3o22pe/#/address/0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8?tab=contract
+https://scan.mypinata.cloud/ipfs/bafybeienxyoyrhn5tswclvd3gdjy5mtkkwmu37aqtml6onbf7xnb3o22pe/#/address/0xdC7Fd46d0C2CBC41D089476264b95508E7E528c8?tab=contract
 
-https://repo.sourcify.dev/369/0x6ed4ef2c1a78beeb4Cb3D774674b52aa0fD1eaB8
+https://repo.sourcify.dev/369/0xdC7Fd46d0C2CBC41D089476264b95508E7E528c8
